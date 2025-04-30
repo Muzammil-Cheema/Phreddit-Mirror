@@ -12,7 +12,7 @@ your application running.
 In the sections below, list and describe each contribution briefly.
 
 ## Team Member 1 Contribution
-<Team Member 1 Name>
+Samiullah Mian
 
 ## Team Member 2 Contribution
-<Team Member 2 Name>
+Muzammil Cheema
