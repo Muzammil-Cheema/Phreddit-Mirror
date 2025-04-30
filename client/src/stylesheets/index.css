@@ -6,8 +6,48 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
-
 code {
   font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
     monospace;
+}
+
+html {
+  overflow-y: hidden;
+}
+button {
+  font-size: 1rem;
+  border-radius: 10px;
+  padding: 10px;
+  min-height: 40px;
+  min-width: 120px;
+  max-width: 300px;
+
+  border-style: none;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); 
+
+  transition: all 0.5s ease;
+}
+button:hover{
+  background-color: rgb(255, 69, 0, 0.7);
+  color: white;
+  cursor: pointer;
+  transform: translateY(-3px);
+}
+
+a {
+  text-decoration: none;
+}
+
+label {
+  display: block;
+  font-size: 18px;
+  color: black;
+  font-weight: 500;
+  margin: 10px;
+}
+
+.container {
+  display: flex;
+  margin: 10px;
+  gap: 10px;
 }
