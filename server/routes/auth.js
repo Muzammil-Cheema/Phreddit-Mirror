@@ -4,29 +4,28 @@ const User = require('../models/user');
 
 router.post('/register', async (req, res) => {
   try {
-    const { firstName, lastName, displayName, email, password } = req.body;
+    const { firstName, lastName, email, displayName, password } = req.body;
     const newUser = new User({
       firstName,
       lastName,
-      displayName,
       email,
+      displayName,
       passwordHash: password,
       reputation: 100,
       isAdmin: false
     });
-
     await newUser.save();
 
     res.status(201).json({
       user: {
-        _id:        newUser._id,
-        firstName:  newUser.firstName,
-        lastName:   newUser.lastName,
-        displayName:newUser.displayName,
-        email:      newUser.email,
-        reputation: newUser.reputation,
-        isAdmin:    newUser.isAdmin,
-        createdAt:  newUser.createdAt
+        _id:            newUser._id,
+        firstName:      newUser.firstName,
+        lastName:       newUser.lastName,
+        email:          newUser.email,
+        displayName:    newUser.displayName,
+        reputation:     newUser.reputation,
+        isAdmin:        newUser.isAdmin,
+        createdAt:      newUser.createdAt
       }
     });
   } catch (err) {
@@ -48,14 +47,14 @@ router.post('/login', async (req, res) => {
     }
     res.json({
       user: {
-        _id:        user._id,
-        firstName:  user.firstName,
-        lastName:   user.lastName,
-        displayName:user.displayName,
-        email:      user.email,
-        reputation: user.reputation,
-        isAdmin:    user.isAdmin,
-        createdAt:  user.createdAt
+        _id:            user._id,
+        firstName:      user.firstName,
+        lastName:       user.lastName,
+        email:          user.email,
+        displayName:    user.displayName,
+        reputation:     user.reputation,
+        isAdmin:        user.isAdmin,
+        createdAt:      user.createdAt
       }
     });
   } catch (err) {

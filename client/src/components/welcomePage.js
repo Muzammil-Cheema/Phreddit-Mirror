@@ -10,7 +10,7 @@ import { useUserContext } from './userContext.js';
 
 export default function WelcomePage() {
     const { setCurrentPage } = usePageContext();
-    const { setUser } = useUserContext();
+    const { setUser, register } = useUserContext();
     const [mode, setMode] = useState(null); // null | 'login' | 'register' | 'guest'
     const validations = [];
   
@@ -104,14 +104,13 @@ export default function WelcomePage() {
             updateOnSuccess={doLogin}
             renderOnSuccess="home"
           />
-          <button onClick={() => setMode(null)}>← Back</button>
+          <button onClick={() => setMode(null)}> Return to Welcome Page</button>
         </div>
       );
     }
   
     // 5) (stub) register form
     if (mode === 'register') {
-        
         const registerValidations = [];
         
         // helper to run regex
@@ -121,47 +120,19 @@ export default function WelcomePage() {
         
         // the form-submit callback
         async function doRegister() {
-          // 1) field-level checks
-          let ok = true;
-          registerValidations.forEach(({ validateInput, triggerError }) => {
-            if (!validateInput()) {
-              triggerError();
-              ok = false;
-            }
-          });
-          if (!ok) return null;
-        
-          // 2) password rules
-          const fn = firstNameRef.current.value.trim().toLowerCase();
-          const ln = lastNameRef.current.value.trim().toLowerCase();
-          const dn = displayRef.current.value.trim().toLowerCase();
-          const em = emailRef.current.value.trim().toLowerCase();
-          const pw = passwordRef.current.value;
-          if (
-            pw.toLowerCase().includes(fn) ||
-            pw.toLowerCase().includes(ln) ||
-            pw.toLowerCase().includes(dn) ||
-            pw.toLowerCase().includes(em)
-          ) {
-            alert("Password must not contain your name, display name, or email.");
-            return null;
-          }
-        
-          // 3) call server
-          try {
-            const res = await axios.post('http://localhost:8000/auth/register', {
-              firstName: fn,
-              lastName:  ln,
-              email:     em,
-              displayName: dn,
-              password:  pw,
+        try {
+            const newUser = await register({
+              firstName:   firstNameRef.current.value.trim(),
+              lastName:    lastNameRef.current.value.trim(),
+              email:       emailRef.current.value.trim(),
+              displayName: displayRef.current.value.trim(),
+              password:    passwordRef.current.value,
             });
-            // success—go back to welcome buttons
-            return null; // we’ll setMode(null) below
           } catch (err) {
-            // assume err.response.data.error has a message
-            alert(err.response?.data?.error || "Registration failed");
-            return null;
+            // server-side validation errors (e.g. email already in use)
+            // assume err.response.data.error contains a message
+            // you could also map that to a specific field’s triggerError:
+            alert(err.response?.data?.error || 'Registration failed');
           }
         }
         
@@ -190,16 +161,14 @@ export default function WelcomePage() {
               maxLength={254}
               inputRef={emailRef}
               addValidation={({ validateInput, triggerError }) => {
+                // 1) built-in “not empty & maxLength” rule
                 registerValidations.push({ validateInput, triggerError });
-                // wrap email format check
-                const origValidate = validateInput;
-                validateInput = () =>
-                  origValidate() && isValidEmail(emailRef.current.value);
-                const origTrigger = triggerError;
-                triggerError = () =>
-                  !isValidEmail(emailRef.current.value)
-                    ? triggerError("Invalid email format.")
-                    : origTrigger();
+            
+                // 2) custom “email format” rule
+                registerValidations.push({
+                  validateInput: () => isValidEmail(emailRef.current.value.trim()),
+                  triggerError: () => triggerError("Invalid email format."),
+                });
               }}
             />
         
@@ -216,7 +185,32 @@ export default function WelcomePage() {
               placeholderText="password..."
               maxLength={128}
               inputRef={passwordRef}
-              addValidation={(v) => registerValidations.push(v)}
+              addValidation={({ validateInput, triggerError }) => {
+                // 1) the built-in “not empty & length” rule
+                registerValidations.push({ validateInput, triggerError });
+            
+                // 2) our custom “no personal substring” rule
+                registerValidations.push({
+                  validateInput: () => {
+                    const pw = passwordRef.current.value.trim().toLowerCase();
+                    const fn = firstNameRef.current.value.trim().toLowerCase();
+                    const ln = lastNameRef.current.value.trim().toLowerCase();
+                    const dn = displayRef.current.value.trim().toLowerCase();
+                    const em = emailRef.current.value.trim().toLowerCase();
+                    // return true only if none of those substrings appear
+                    return !(
+                      pw.includes(fn) ||
+                      pw.includes(ln) ||
+                      pw.includes(dn) ||
+                      pw.includes(em)
+                    );
+                  },
+                  triggerError: () =>
+                    triggerError(
+                      "Password must not contain your first name, last name, display name, or email."
+                    )
+                });
+              }}
             />
             <TextBox
               labelText="Confirm Password *"
@@ -249,9 +243,9 @@ export default function WelcomePage() {
                 }
                 return null;
               }}
-              renderOnSuccess={null} // we handle navigation manually
+              renderOnSuccess={"welcome"}
             />
-            <button onClick={() => setMode(null)}>← Back</button>
+            <button onClick={() => setMode(null)}> Return to Welcome Page </button>
           </div>
         );
     }

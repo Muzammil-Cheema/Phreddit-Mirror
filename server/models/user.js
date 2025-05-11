@@ -14,12 +14,6 @@ const userSchema = new mongoosse.Schema({
         required: true,
         trim: true,
     },
-    displayName: {
-        type: String,
-        required: true,
-        unique:true,
-        trim: true,
-    },
     email: {
         type: String,
         required: true,
@@ -27,6 +21,12 @@ const userSchema = new mongoosse.Schema({
         lowercase: true,
         trim: true,
         match: [/.+@.+\..+/, 'Invalid email format'],
+    },
+    displayName: {
+        type: String,
+        required: true,
+        unique:true,
+        trim: true,
     },
     passwordHash: {
         type: String,
