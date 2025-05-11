@@ -43,11 +43,12 @@ export function UserProvider({ children }) {
 
   // Register function
   const register = async ({ firstName, lastName, email, displayName, password }) => {
-    const res = await axios.post('http://localhost:8000/auth/register', {
-      firstName, lastName, email, displayName, password
-    });
-    return user;
-  };
+  const res = await axios.post('http://localhost:8000/auth/register', {
+    firstName, lastName, email, displayName, password
+  });
+  setUser(res.data.user);
+  return res.data.user;
+};
 
   // Logout function
   const logout = async () => {
