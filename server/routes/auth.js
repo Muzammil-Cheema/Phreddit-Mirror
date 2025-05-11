@@ -2,37 +2,65 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/user');
 
-router.post('/auth/register', async (req, res) => {
-    const { firstName, lastName, displayName, email, password, isAdmin } = req.body;
-    try {
-        const newUser = new User({
-            firstName, lastName, displayName, email,
-            passwordHash: password,
-            isAdmin: Boolean(isAdmin),
-            reputation: isAdmin ? 1000 : 100
-        });
-        await newUser.save();
-        res.status(201).json({ message: 'User created' });
-    }   catch (err) {
-        res.status(400).json({ error: err.message });
-    }
+router.post('/register', async (req, res) => {
+  try {
+    const { firstName, lastName, displayName, email, password } = req.body;
+    const newUser = new User({
+      firstName,
+      lastName,
+      displayName,
+      email,
+      passwordHash: password,
+      reputation: 100,
+      isAdmin: false
+    });
+
+    await newUser.save();
+
+    res.status(201).json({
+      user: {
+        _id:        newUser._id,
+        firstName:  newUser.firstName,
+        lastName:   newUser.lastName,
+        displayName:newUser.displayName,
+        email:      newUser.email,
+        reputation: newUser.reputation,
+        isAdmin:    newUser.isAdmin,
+        createdAt:  newUser.createdAt
+      }
+    });
+  } catch (err) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
-router.post('/auth/login', async (req, res) => {
+router.post('/login', async (req, res) => {
+  try {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
-    if(!user) return res.status(401).json({ error: 'Invalid credentials' });
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
 
-    const match = await user.comparePassword(password);
-    if (!match) return res.status(401).json({ error: 'Invalid credentials' });
-
+    const isMatch = await user.comparePassword(password);
+    if (!isMatch) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
     res.json({
-        _id: user._id,
-        displayName: user.displayName,
-        email: user.email,
+      user: {
+        _id:        user._id,
+        firstName:  user.firstName,
+        lastName:   user.lastName,
+        displayName:user.displayName,
+        email:      user.email,
         reputation: user.reputation,
-        isAdmin: user.isAdmin
+        isAdmin:    user.isAdmin,
+        createdAt:  user.createdAt
+      }
     });
+  } catch (err) {
+    res.status(500).json({ error: 'Server error' });
+  }
 });
 
 module.exports = router;
