@@ -20,9 +20,13 @@ export const TextBox = ({labelText, placeholderText, maxLength, inputRef, addVal
         return true;
     }
 
-    function triggerError() {
-        const value = inputRef.current.value;
+    function triggerError(msg) {
+        if (msg) {
+            setErrorMessage(msg);
+            return;
+        }
 
+        const value = inputRef.current.value;
         if (value.trim() === "") {
             setErrorMessage(`${labelText} cannot be empty.`);
         } else if (maxLength !== -1 && value.length > maxLength) {

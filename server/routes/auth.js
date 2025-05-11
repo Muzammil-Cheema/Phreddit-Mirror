@@ -2,7 +2,7 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/user');
 
-router.post('/register', async (req, res) => {
+router.post('/auth/register', async (req, res) => {
     const { firstName, lastName, displayName, email, password, isAdmin } = req.body;
     try {
         const newUser = new User({
@@ -18,7 +18,7 @@ router.post('/register', async (req, res) => {
     }
 });
 
-router.post('/login', async (req, res) => {
+router.post('/auth/login', async (req, res) => {
     const { email, password } = req.body;
     const user = await User.findOne({ email });
     if(!user) return res.status(401).json({ error: 'Invalid credentials' });

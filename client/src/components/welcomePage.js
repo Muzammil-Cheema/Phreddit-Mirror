@@ -146,10 +146,6 @@ export default function WelcomePage() {
             alert("Password must not contain your name, display name, or email.");
             return null;
           }
-          if (pw !== confirmRef.current.value) {
-            alert("Passwords do not match.");
-            return null;
-          }
         
           // 3) call server
           try {
@@ -228,13 +224,18 @@ export default function WelcomePage() {
               maxLength={128}
               inputRef={confirmRef}
               addValidation={({ validateInput, triggerError }) => {
-                registerValidations.push({ 
-                  validateInput: () =>
-                    validateInput() && passwordRef.current.value === confirmRef.current.value,
-                  triggerError: () =>
-                    triggerError("Passwords must match.")
-                });
-              }}
+                // 1) keep the built–in “not empty” check:
+                registerValidations.push({ validateInput, triggerError });
+
+                // 2) add a second rule: value must equal the password
+                registerValidations.push({
+                    validateInput: () =>
+                        passwordRef.current.value === confirmRef.current.value,
+                    triggerError: () =>
+                        triggerError("Passwords must match.")
+                    });
+                }
+              }
             />
         
             <SubmitButton

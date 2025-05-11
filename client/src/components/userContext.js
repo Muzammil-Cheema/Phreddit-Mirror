@@ -42,9 +42,9 @@ export function UserProvider({ children }) {
   };
 
   // Register function
-  const register = async ({ firstName, lastName, email, displayName, password }) => {
+  const register = async ({ firstName, lastName, email, displayName, password, isAdmin}) => {
     const res = await axios.post('http://localhost:8000/auth/register', {
-      firstName, lastName, email, displayName, password
+      firstName, lastName, email, displayName, password, isAdmin
     });
     return user;
   };
@@ -56,7 +56,7 @@ export function UserProvider({ children }) {
   };
 
   return (
-    <UserContext.Provider value={{ user, login, register, logout }}>
+    <UserContext.Provider value={{ user, setUser, login, register, logout,  }}>
       {children}
     </UserContext.Provider>
   );
