@@ -24,9 +24,11 @@ export default function WelcomePage() {
     const displayRef     = useRef();
     const passwordRef    = useRef();
     const confirmRef     = useRef();
+    // const emailErrorTrigger = useRef(() => {});
+    // const displayNameErrorTrigger = useRef(() => {});
   
     // These will get filled by TextBox via addValidation
-    let validateEmail, triggerEmailError;
+    let validateEmail, triggerLoginEmailError;
     let validatePass, triggerPassError;
   
     // Called by <SubmitButton> when you click “Submit”
@@ -51,7 +53,7 @@ export default function WelcomePage() {
         return 'home';                    // navigate to home
       } catch {
         // bad creds → show error on both fields
-        triggerEmailError('Invalid email or password');
+        triggerLoginEmailError('Invalid email or password');
         triggerPassError ('Invalid email or password');
         return null;
       }
@@ -84,7 +86,7 @@ export default function WelcomePage() {
             addValidation={({ validateInput, triggerError }) => {
               validations.push({ validateInput, triggerError });
               validateEmail     = validateInput;
-              triggerEmailError = (msg) => triggerError(msg);
+              triggerLoginEmailError = (msg) => triggerError(msg);
             }}
           />
           <TextBox
@@ -109,8 +111,11 @@ export default function WelcomePage() {
       );
     }
   
+
     // 5) (stub) register form
     if (mode === 'register') {
+        let triggerEmailError;
+        let triggerDisplayNameError;
         const registerValidations = [];
         
         // helper to run regex
@@ -120,20 +125,28 @@ export default function WelcomePage() {
         
         // the form-submit callback
         async function doRegister() {
-        try {
-            const newUser = await register({
-              firstName:   firstNameRef.current.value.trim(),
-              lastName:    lastNameRef.current.value.trim(),
-              email:       emailRef.current.value.trim(),
-              displayName: displayRef.current.value.trim(),
-              password:    passwordRef.current.value,
-            });
-          } catch (err) {
-            // server-side validation errors (e.g. email already in use)
-            // assume err.response.data.error contains a message
-            // you could also map that to a specific field’s triggerError:
-            alert(err.response?.data?.error || 'Registration failed');
-          }
+            try {
+                await register({ 
+                    firstName:   firstNameRef.current.value.trim(),
+                    lastName:    lastNameRef.current.value.trim(),
+                    email:       emailRef.current.value.trim(),
+                    displayName: displayRef.current.value.trim(),
+                    password:    passwordRef.current.value,
+                });
+                return null;    // success handled by SubmitButton navigation
+            } catch (err) {
+                console.log("ERROR IN doRegister: ", err);
+                if (err.field === 'email') {
+                    console.log("triggerring email error", triggerEmailError);
+                    triggerEmailError(err.message);
+                } else if (err.field === 'displayName') {
+                    triggerDisplayNameError(err.message);
+                } else {
+                    // some other
+                    alert(err.message || 'Registration failed unexpectedly');
+                }
+                return undefined;
+            }
         }
         
         return (
@@ -161,15 +174,17 @@ export default function WelcomePage() {
               maxLength={254}
               inputRef={emailRef}
               addValidation={({ validateInput, triggerError }) => {
-                // 1) built-in “not empty & maxLength” rule
+                // built-in not-empty
                 registerValidations.push({ validateInput, triggerError });
-            
-                // 2) custom “email format” rule
+                // email-format rule
                 registerValidations.push({
-                  validateInput: () => isValidEmail(emailRef.current.value.trim()),
-                  triggerError: () => triggerError("Invalid email format."),
+                  validateInput: () => isValidEmail(emailRef.current.value),
+                  triggerError: () => triggerError('Invalid email format.'),
                 });
-              }}
+                // capture for server errors
+                // emailErrorTrigger.current = triggerError;
+                triggerEmailError = (msg) => triggerError(msg);
+            }}
             />
         
             <TextBox
@@ -177,7 +192,11 @@ export default function WelcomePage() {
               placeholderText="The name people will see for you"
               maxLength={100}
               inputRef={displayRef}
-              addValidation={(v) => registerValidations.push(v)}
+              addValidation={({ validateInput, triggerError }) => {
+                registerValidations.push({ validateInput, triggerError });
+                // displayNameErrorTrigger.current = triggerError;
+                triggerDisplayNameError = (msg) => triggerError(msg);
+            }}
             />
         
             <TextBox
@@ -212,6 +231,7 @@ export default function WelcomePage() {
                 });
               }}
             />
+
             <TextBox
               labelText="Confirm Password *"
               placeholderText="password..."
@@ -239,16 +259,18 @@ export default function WelcomePage() {
                 const dest = await doRegister();
                 if (dest === null) {
                   // on success, go back to the main welcome options
-                  setMode(null);
+                  setMode(dest);
                 }
-                return null;
+                // Else, we stay on register and dont navigate anywhere
+                return dest;
               }}
-              renderOnSuccess={"welcome"}
+              renderOnSuccess={null}
             />
+
             <button onClick={() => setMode(null)}> Return to Welcome Page </button>
           </div>
         );
     }
   
     return null; // we handled 'guest' above by immediately navigating
-  }
+}

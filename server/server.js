@@ -28,7 +28,3 @@ mongoose.connect('mongodb://127.0.0.1:27017/phreddit',{useNewUrlParser:true,useU
     console.error('Failed to connect to MongoDB:', err);
     process.exit(1);
   });
-
-app.listen(port, () => {
-  console.log(`Server listening on http://localhost:${port}`);
-});
