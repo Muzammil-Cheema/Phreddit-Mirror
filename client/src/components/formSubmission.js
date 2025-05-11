@@ -68,7 +68,7 @@ export const SubmitButton = ({ innerText, validations, updateOnSuccess, renderOn
 export const Dropdown = ({ label, items, selectedItem, setSelectedItem, getItemName, getItemID, addValidation, required, customSelections = []}) => {
     const [isOpen, setIsOpen] = useState(false);
     const [error, setError] = useState("");
-    const dropdownRef = useRef(null); // Ref to track dropdown container
+    const dropdownRef = useRef(null); 
 
 
     const toggleDropdown = () => {
@@ -131,7 +131,7 @@ export const Dropdown = ({ label, items, selectedItem, setSelectedItem, getItemN
                         ))}
                         {items.map((item) => (
                             <p
-                                key={getItemID(item)} // Unique ID for each item
+                                key={getItemID(item)}
                                 className="dropdown-selection"
                                 onClick={() => handleSelection(item)} 
                             >

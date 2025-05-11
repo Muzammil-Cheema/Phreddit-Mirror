@@ -3,7 +3,7 @@ import { createContext, useContext, useState } from "react";
 const PageContext = createContext();
 
 export function PageProvider({ children }) {
-    const [currentPage, setCurrentPage] = useState("home");
+    const [currentPage, setCurrentPage] = useState("welcome");
     const [repliedToObjectID, setRepliedToObjectID] = useState(null);
     const [repliedToPostID, setRepliedToPostID] = useState(null);
 

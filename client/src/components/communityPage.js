@@ -7,7 +7,7 @@ import TimeStamp from './timestamp.js';
 import { useEffect, useMemo } from 'react';
 import { useDataContext } from './dataContext.js';
 import { useSorting } from './sortingPosts.js';
-import { parseMarkdownLinks } from '../utils/markdownUtils.js';  // Import the parser
+import { parseMarkdownLinks } from '../utils/markdownUtils.js';  
 
 export default function CommunityPage({ community }) {
   const { data } = useDataContext();  
