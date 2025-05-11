@@ -26,6 +26,12 @@ const postSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Comment'
     }],
+    voteCount: {
+        type: Number, default: 0
+    },
+    commentCount: {
+        type: Number, default: 0
+    },
     views: {
         type: Number,
         default: 0

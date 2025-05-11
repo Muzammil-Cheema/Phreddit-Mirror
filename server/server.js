@@ -8,6 +8,10 @@ const port = 8000;
 app.use(cors());
 app.use(express.json());
 app.use('/auth', authRoutes);
+
+const postsRoutes = require('./routes/posts');
+app.use('/posts', postsRoutes);
+
 app.get('/', (req, res) => res.send('Hello Phreddit (for the last time)!'));
 
 mongoose.connect('mongodb://127.0.0.1:27017/phreddit',{useNewUrlParser:true,useUnifiedTopology:true})

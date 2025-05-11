@@ -14,9 +14,7 @@ router.post('/register', async (req, res) => {
       reputation: 100,
       isAdmin: false
     });
-
     await newUser.save();
-
     res.status(201).json({
       user: {
         _id:        newUser._id,
@@ -55,7 +53,8 @@ router.post('/login', async (req, res) => {
         email:      user.email,
         reputation: user.reputation,
         isAdmin:    user.isAdmin,
-        createdAt:  user.createdAt
+        createdAt:  user.createdAt,
+        communities:user.communities
       }
     });
   } catch (err) {

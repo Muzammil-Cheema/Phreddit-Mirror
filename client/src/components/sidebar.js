@@ -1,7 +1,7 @@
 // src/components/sidebar.js
 import '../stylesheets/sidebar.css';
-import { usePageContext } from './pageContext.js';
-import { useDataContext } from './dataContext.js';
+import { usePageContext }  from './pageContext.js';
+import { useDataContext }  from './dataContext.js';
 
 export default function SideBar() {
   return (
@@ -15,13 +15,12 @@ export default function SideBar() {
 
 const HomeLink = () => {
   const { currentPage, setCurrentPage } = usePageContext();
-
   return (
     <a
       className="home-link"
       style={{
-        backgroundColor: currentPage === 'home' ? 'rgb(255, 69, 0, 0.7)' : '',
-        color: currentPage === 'home' ? 'white' : '',
+        backgroundColor: currentPage === 'home' ? 'rgba(255,69,0,0.7)' : '',
+        color:           currentPage === 'home' ? 'white' : '',
       }}
       onClick={() => setCurrentPage('home')}
     >
@@ -32,14 +31,14 @@ const HomeLink = () => {
 
 const CreateCommunityButton = () => {
   const { currentPage, setCurrentPage } = usePageContext();
-
   return (
     <button
       className="create-community-button"
       style={{
         backgroundColor:
-          currentPage === 'create community' ? 'rgb(255, 69, 0, 0.7)' : '',
-        color: currentPage === 'create community' ? 'white' : '',
+          currentPage === 'create community' ? 'rgba(255,69,0,0.7)' : '',
+        color:
+          currentPage === 'create community' ? 'white' : '',
       }}
       onClick={() => setCurrentPage('create community')}
     >
@@ -49,22 +48,32 @@ const CreateCommunityButton = () => {
 };
 
 const CommunityList = () => {
-  const { currentPage, setCurrentPage } = usePageContext();
+  const { currentPage, setCurrentPage, setCurrentCommunityId } = usePageContext();
   const { data } = useDataContext();
 
   return (
     <div>
       <label className="community-list-label">Communities</label>
       <ol className="community-list">
-        {data.communities.map((community) => (
+        {data.communities.map(community => (
           <li key={community._id}>
             <button
               style={{
                 backgroundColor:
-                  currentPage === community._id ? 'rgb(255, 69, 0, 0.7)' : '',
-                color: currentPage === community._id ? 'white' : '',
+                  currentPage === 'community' &&
+                  community._id === usePageContext().currentCommunityId
+                    ? 'rgba(255,69,0,0.7)'
+                    : '',
+                color:
+                  currentPage === 'community' &&
+                  community._id === usePageContext().currentCommunityId
+                    ? 'white'
+                    : '',
               }}
-              onClick={() => setCurrentPage(community._id)}
+              onClick={() => {
+                setCurrentCommunityId(community._id);
+                setCurrentPage('community');
+              }}
             >
               {community.name}
             </button>

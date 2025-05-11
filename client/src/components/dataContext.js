@@ -1,6 +1,7 @@
 // src/components/dataContext.js
 import { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
+import { useUserContext } from "./userContext";
 
 const DataContext = createContext();
 
@@ -158,6 +159,68 @@ export function DataProvider({ children }) {
     return newFlair;
   };
 
+  const getHomePageLists = (userComms = [], sortOrder = "newest") => {
+  const mine  = data.posts.filter(p => userComms.includes(p.communityId));
+  const other = data.posts.filter(p => !userComms.includes(p.communityId));
+  const comp = {
+    newest:  (a,b) => new Date(b.postedDate) - new Date(a.postedDate),
+    oldest:  (a,b) => new Date(a.postedDate) - new Date(b.postedDate),
+    active:  (a,b) => {
+      const lastDate = arr =>
+        data.comments
+          .filter(c => c.parentId === arr._id)
+          .map(c => new Date(c.commentedDate))
+          .sort((x,y)=>y-x)[0] || new Date(arr.postedDate);
+      return lastDate(b) - lastDate(a);
+    }
+  }[sortOrder];
+
+  return {
+    homePosts:  [...mine].sort(comp),
+    otherPosts: [...other].sort(comp)
+  };
+};
+const getCommunityPosts = (commId, sortOrder="newest") => {
+    const posts = data.posts.filter(p => p.communityId===commId);
+    const comp = {
+      newest: (a,b) => new Date(b.postedDate)-new Date(a.postedDate),
+      oldest: (a,b) => new Date(a.postedDate)-new Date(b.postedDate),
+      active: (a,b) => {
+        const last = post =>
+          data.comments
+            .filter(c=>c.parentId===post._id)
+            .map(c=>new Date(c.commentedDate))
+            .sort((x,y)=>y-x)[0]||new Date(post.postedDate);
+        return last(b)-last(a);
+      }
+    }[sortOrder];
+    return [...posts].sort(comp);
+  };
+
+  const joinCommunity = async (communityId, userId) => {
+    await axios.post(`http://localhost:8000/communities/${communityId}/join`, { userId });
+    // locally update member list
+    updateCommunities(comms =>
+      comms.map(c =>
+        c._id===communityId
+          ? { ...c, members: [...c.members, userId], memberCount: c.memberCount+1 }
+          : c
+      )
+    );
+  };
+
+  const leaveCommunity = async (communityId, userId) => {
+    await axios.post(`http://localhost:8000/communities/${communityId}/leave`, { userId });
+    updateCommunities(comms =>
+      comms.map(c =>
+        c._id===communityId
+          ? { ...c, members: c.members.filter(id=>id!==userId), memberCount: c.memberCount-1 }
+          : c
+      )
+    );
+  };
+
+
   return (
     <DataContext.Provider value={{
       data,
@@ -168,7 +231,11 @@ export function DataProvider({ children }) {
       createCommunity,
       createPost,
       createComment,
-      createLinkFlair
+      createLinkFlair,
+      getHomePageLists,
+      getCommunityPosts,
+      joinCommunity,
+      leaveCommunity
     }}>
       {children}
     </DataContext.Provider>

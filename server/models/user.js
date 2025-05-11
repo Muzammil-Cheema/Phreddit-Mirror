@@ -44,6 +44,9 @@ const userSchema = new mongoosse.Schema({
         type: Boolean,
         default: false,
     },
+    communities: [{
+        type: mongoosse.Schema.Types.ObjectId, ref: 'Community'
+    }]
 });
 
 userSchema.pre('save', async function (next) {

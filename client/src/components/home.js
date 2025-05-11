@@ -1,45 +1,81 @@
 // src/components/home.js
 import '../stylesheets/home.css';
-
 import Post from './post.js';
-import SortingButtons from './sortingPosts.js';
 import { useDataContext } from './dataContext.js';
-import { useSorting } from './sortingPosts.js'; 
-import { useEffect, useRef} from 'react';
-
-
+import { useUserContext } from './userContext.js';
+import { usePageContext } from './pageContext.js';
 
 export default function HomePage() {
-    const { data } = useDataContext();
-    const { sortNewest } = useSorting();
+  const { data } = useDataContext();
+  const { user } = useUserContext();
+  const { homeSort, setHomeSort } = usePageContext();
+  const { getHomePageLists } = useDataContext();
 
-    console.log('HomePage sees data.posts =', data.posts);
-    console.log("Communities", data.communities);
-   
-    const postsInitiallySorted = useRef(false);
-    useEffect(() => {
-      if (!postsInitiallySorted.current && data.posts.length > 0){
-        sortNewest();
-        postsInitiallySorted.current = true;
-      }
-    }, [data.posts]);
+  if (!user || !data.posts.length) {
+    return <div className="home-page">Loading posts…</div>;
+  }
 
-    return (
-      <div className='home-page'>
-          <HomePageHeader postCount={data.posts.length} />
-          {data.posts.map((post) => (
-              <Post key={post._id} post={post} showCommunity={true} />
-          ))}
-      </div>
-    );
+  const { homePosts, otherPosts } = getHomePageLists(
+    user.communities || [], 
+    homeSort
+  );
+
+  const totalPosts = homePosts.length + otherPosts.length;
+
+  return (
+    <div className="home-page">
+      <HomePageHeader 
+        total={totalPosts} 
+        sort={homeSort} 
+        onSortChange={setHomeSort} 
+      />
+
+      <section className="sublist">
+        <h2>Your Communities’ Posts</h2>
+        {homePosts.map(post => (
+          <Post 
+            key={post._id} 
+            post={post} 
+            showCommunity={true} 
+            showVotes={true} 
+          />
+        ))}
+      </section>
+
+      <hr className="divider"/>
+
+      <section className="sublist">
+        <h2>Other Posts</h2>
+        {otherPosts.map(post => (
+          <Post 
+            key={post._id} 
+            post={post} 
+            showCommunity={true} 
+            showVotes={true} 
+          />
+        ))}
+      </section>
+    </div>
+  );
 }
 
-const HomePageHeader = ({ postCount }) => {
+function HomePageHeader({ total, sort, onSortChange }) {
+  const labels = { newest: 'Newest', oldest: 'Oldest', active: 'Active' };
   return (
     <div className='home-page-header'>
-      <h1 className="all-posts">All Posts</h1>
-      <SortingButtons />
-      <p className="x-posts">{postCount} Posts</p>
+      <h1>All Posts</h1>
+      <div className='sort-buttons'>
+        {Object.entries(labels).map(([key, label]) => (
+          <button
+            key={key}
+            onClick={() => onSortChange(key)}
+            className={sort === key ? 'active' : ''}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      <p className="x-posts">{total} Posts</p>
     </div>
   );
 }
