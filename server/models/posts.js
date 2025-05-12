@@ -33,7 +33,15 @@ const postSchema = new mongoose.Schema({
     voteCount: {
         type: Number,
         default: 0
-    }
+    },
+    upvotedBy: [{
+        type: mongoose.Schema.Types.ObjectId, 
+        ref: 'User' 
+    }],
+    downvotedBy:[{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User' 
+    }]
 }, {toJSON: {virtuals:true}, toObject: {virtuals:true}});
 
 postSchema.virtual('url').get(function() {
