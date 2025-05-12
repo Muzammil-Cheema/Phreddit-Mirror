@@ -2,6 +2,11 @@ const express = require('express');
 const router = express.Router();
 const User = require('../models/user');
 
+router.get('/users', async (req, res) => {
+    const all = await User.find().select('-passwordHash');
+    res.json(all);
+});
+
 router.post('/register', async (req, res) => {
     try {
       const { firstName, lastName, email, displayName, password } = req.body;
@@ -78,6 +83,21 @@ router.post('/login', async (req, res) => {
   } catch (err) {
     res.status(500).json({ field: 'server', message: 'unexpected server error ' });
   }
+});
+
+router.delete('/users/:id', async (req, res) => {
+    try {
+      const deleted = await User.findByIdAndDelete(req.params.id);
+      if (!deleted) {
+        // no such _id
+        return res.status(404).json({ error: 'User not found' });
+      }
+      // success
+      return res.json({ message: 'User deleted' });
+    } catch (err) {
+      console.error('Error deleting user:', err);
+      return res.status(500).json({ error: 'Server error' });
+    }
 });
 
 module.exports = router;

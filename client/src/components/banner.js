@@ -5,18 +5,44 @@ import { useState } from 'react';
 
 
 export default function Banner({onSearch}) {
+    const { user } = useUserContext();
+    const isGuest = user?.guest === true;
+
     return <div className="banner">
         <WebsiteTitle />
+        <UserProfileButton />
         <SearchBar onSearch={onSearch} />
-        <LogoutButton />
+        {!isGuest && <LogoutButton />}
         <CreatePost />
     </div>;
 };
 
 const WebsiteTitle = () => {
     const {setCurrentPage} = usePageContext();
-    return <h1 className="website-title" onClick={() => {setCurrentPage("home")}}> Phreddit </h1>;
+    return <h1 className="website-title" onClick={() => {setCurrentPage("welcome")}}> Phreddit </h1>;
 };
+
+function UserProfileButton() {
+    const { user } = useUserContext();
+    const { setCurrentPage } = usePageContext();
+  
+    const isGuest = !user || user.guest === true;
+    const label   = isGuest ? 'Guest' : user.displayName;
+  
+    return (
+      <button
+        className="user-profile-button"
+        disabled={isGuest}
+        onClick={() => {
+          if (!isGuest) {
+            setCurrentPage(user._id); //Navigates to profile of user based on id field
+          }
+        }}
+      >
+        {label}
+      </button>
+    );
+  }
 
 const SearchBar = ({ onSearch }) => {
     const { setCurrentPage } = usePageContext();
@@ -37,11 +63,10 @@ const SearchBar = ({ onSearch }) => {
 };
 
 const LogoutButton = () => {
-    const { user, logout } = useUserContext();
+    const { logout } = useUserContext();
     const { setCurrentPage } = usePageContext();
-    const isGuest = user?.guest === true;
 
-    const returnToWelcome = () => {
+    const handleLogout = () => {
         logout();
         setCurrentPage("welcome");
     };
@@ -49,18 +74,24 @@ const LogoutButton = () => {
     return (
       <button
         className="logout-button"
-        onClick={returnToWelcome}
+        onClick={handleLogout}
       >
-        {isGuest ? "Login" : "Logout" }
+        Logout
       </button>
     );
 };
 
 const CreatePost = () => {
     const {currentPage, setCurrentPage} = usePageContext();
+    const { user } = useUserContext();
+    const isGuest = !user || user.guest === true;
+
     return <button className="create-post-button"
-        style={{backgroundColor: currentPage === "create post" ? " rgb(255, 69, 0, 0.7)" : "", 
-        color: currentPage === "create post" ? "white" : ""}}
-        onClick={() => {setCurrentPage("create post")}}> 
+        disabled={isGuest}
+        style={{
+            backgroundColor: currentPage === "create post" ? " rgb(255, 69, 0, 0.7)" : "", 
+            color: currentPage === "create post" ? "white" : ""
+        }}
+        onClick={() => { if(!isGuest) setCurrentPage("create post");}}> 
         Create Post </button>;
 };

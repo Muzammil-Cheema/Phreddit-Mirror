@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
 
 /**
@@ -22,6 +22,7 @@ import axios from 'axios';
 
 const UserContext = createContext({
   user: null,
+  users: [],
   setUser: () => {},
 });
 
@@ -33,6 +34,36 @@ const UserContext = createContext({
  */
 export function UserProvider({ children }) {
   const [user, setUser] = useState(null);
+  const [users, setUsers] = useState([]);
+
+  useEffect(() => {
+    axios
+      .get('http://localhost:8000/auth/users')
+      .then(res => setUsers(res.data))
+      .catch(console.error);
+  }, []);
+
+
+  // Get all users (only used by admin to view all users)
+    const fetchUsers = async () => {
+        return axios
+            .get('http://localhost:8000/auth/users')
+            .then(res => {
+            return res.data;
+            });
+    };
+
+    // Delete user (admin only)
+    const deleteUser = async (_id) => {
+        await axios.delete(`http://localhost:8000/auth/users/${_id}`);
+        setUsers(prev => prev.filter(u => u._id !== _id));
+        // // if they were the active user, log them out
+        // if (user && user._id === _id) {
+        //   setUser(null);
+        // }
+    };
+
+
 
   // Login function
 const login = async ({email, password}) => {
@@ -59,6 +90,7 @@ const login = async ({email, password}) => {
 const register = async (info) => {
     try {
       const res = await axios.post('http://localhost:8000/auth/register', info);
+      setUsers(prev => [...prev, res.data.user]);
       return res.data.user;
     } catch (err) {
         console.log("Error in register");
@@ -81,7 +113,16 @@ const register = async (info) => {
   };
 
   return (
-    <UserContext.Provider value={{ user, setUser, login, register, logout,  }}>
+    <UserContext.Provider value={{ 
+            user,
+            users, 
+            setUser, 
+            fetchUsers, 
+            deleteUser, 
+            login, 
+            register, 
+            logout  
+        }}>
       {children}
     </UserContext.Provider>
   );
