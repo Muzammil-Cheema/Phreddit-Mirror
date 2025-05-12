@@ -64,16 +64,16 @@ router.post('/login', async (req, res) => {
             return res.status(401).json({ field: 'password', message: "Invalid password" });
         }
         return res.json({
-        user: {
-            _id:            user._id,
-            firstName:      user.firstName,
-            lastName:       user.lastName,
-            email:          user.email,
-            displayName:    user.displayName,
-            reputation:     user.reputation,
-            isAdmin:        user.isAdmin,
-            createdAt:      user.createdAt
-        }
+            user: {
+                _id:            user._id,
+                firstName:      user.firstName,
+                lastName:       user.lastName,
+                email:          user.email,
+                displayName:    user.displayName,
+                reputation:     user.reputation,
+                isAdmin:        user.isAdmin,
+                createdAt:      user.createdAt
+            }
         });
   } catch (err) {
     res.status(500).json({ field: 'server', message: 'unexpected server error ' });

@@ -40,7 +40,7 @@ const login = async ({email, password}) => {
         const res = await axios.post('http://localhost:8000/auth/login', {email, password});
         setUser(res.data.user);
         // console.log("USER STATE IN LOGIN: ", user);
-        // console.log("USER RETURN FROM LOGIN: ", res.data.user);
+        console.log("USER RETURN FROM LOGIN: ", res.data.user);
         return res.data.user;
     } catch (err) {
         // if the server gave us { field, message } (401 cases), rewrap:
@@ -76,8 +76,7 @@ const register = async (info) => {
 };
 
   // Logout function
-  const logout = async () => {
-    await axios.post('http://localhost:8000/auth/logout');
+  const logout = () => {
     setUser(null);
   };
 

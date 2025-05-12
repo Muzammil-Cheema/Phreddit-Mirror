@@ -20,49 +20,49 @@ import CreatePostPage from './components/createPostPage.js';
 import CreateCommentPage from './components/createCommentPage.js';
 
 
-function App() {
+function InnerApp() {
+  const { currentPage } = usePageContext();
   const [searchQuery, setSearchQuery] = useState("");
 
+  const { data } = usePageContext();
+  const selectedCommunity = useDataContext().data.communities.find(c => c._id === currentPage);
+  const selectedPost      = useDataContext().data.posts.find(p => p._id === currentPage);
 
-  const handleSearch = (query) => {
-    setSearchQuery(query);
+  const handleSearch = (q) => setSearchQuery(q);
+
+  // 1) Welcome screen: no banner/sidebar
+  if (currentPage === "welcome") {
+    return <WelcomePage />;
   }
 
-  function PageContent() {
-    const { data } = useDataContext();
-    const { currentPage } = usePageContext();
-    console.log('currentPage is:', currentPage);
-    const selectedCommunity = data.communities.find(com => com._id === currentPage);
-    const selectedPost = data.posts.find(post => post._id === currentPage);
+  // 2) Everything else: banner + sidebar + page content
   
-    return (
-      <>
-        {currentPage === "welcome" && <WelcomePage />}
-        {currentPage === "home" && <HomePage />}
-        {selectedCommunity && <CommunityPage community={selectedCommunity} />} 
-        {currentPage === "search results" && <SearchResultsPage searchQuery={searchQuery}/>}
-        {selectedPost && <PostPage post={selectedPost} />} 
-        {currentPage === "create community" && <CreateCommunityPage />}
-        {currentPage === "create post" && <CreatePostPage />}
-        {currentPage === "create comment" && <CreateCommentPage />}
-      </>
-    );
-  }
 
+  return (
+    <>
+      <Banner onSearch={handleSearch} />
+      <div className="container">
+        <SideBar />
+        {currentPage === "home"               && <HomePage />}
+        {selectedCommunity                     && <CommunityPage community={selectedCommunity} />}
+        {currentPage === "search results"     && <SearchResultsPage searchQuery={searchQuery} />}
+        {selectedPost                          && <PostPage post={selectedPost} />}
+        {currentPage === "create community"   && <CreateCommunityPage />}
+        {currentPage === "create post"        && <CreatePostPage />}
+        {currentPage === "create comment"     && <CreateCommentPage />}
+      </div>
+    </>
+  );
+}
+
+export default function App() {
   return (
     <UserProvider>
       <PageProvider>
         <DataProvider>
-          <Banner onSearch={handleSearch} />
-          <div className="container">
-            <SideBar />
-            <PageContent />
-          </div>
+          <InnerApp />
         </DataProvider>
       </PageProvider>
     </UserProvider>
   );
 }
-
-export default App;
-

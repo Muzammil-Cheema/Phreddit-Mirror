@@ -43,10 +43,7 @@ const userSchema = new mongoose.Schema({
     isAdmin: {
         type: Boolean,
         default: false,
-    },
-    communities: [{
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Community' }],
+    }
 });
 
 userSchema.pre('save', async function (next) {

@@ -1,11 +1,14 @@
 import '../stylesheets/banner.css';
 import { usePageContext } from './pageContext.js';
-import { useContext, useState } from 'react';
+import { useUserContext } from './userContext.js';
+import { useState } from 'react';
+
 
 export default function Banner({onSearch}) {
     return <div className="banner">
         <WebsiteTitle />
         <SearchBar onSearch={onSearch} />
+        <LogoutButton />
         <CreatePost />
     </div>;
 };
@@ -30,6 +33,26 @@ const SearchBar = ({ onSearch }) => {
 
     return (<input className="search-bar" type="text" placeholder="Search Phreddit..." value={searchText} 
     onChange={(e) => setSearchText(e.target.value)} onKeyDown={keyPress} />
+    );
+};
+
+const LogoutButton = () => {
+    const { user, logout } = useUserContext();
+    const { setCurrentPage } = usePageContext();
+    const isGuest = user?.guest === true;
+
+    const returnToWelcome = () => {
+        logout();
+        setCurrentPage("welcome");
+    };
+
+    return (
+      <button
+        className="logout-button"
+        onClick={returnToWelcome}
+      >
+        {isGuest ? "Login" : "Logout" }
+      </button>
     );
 };
 
