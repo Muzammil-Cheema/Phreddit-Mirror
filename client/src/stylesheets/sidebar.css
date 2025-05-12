@@ -36,10 +36,18 @@
 }
 
 .create-community-button {
-    width: 92%;
-    margin-left: 10px;
-    margin-right: 10px;
+  background-color: #eee;
+  border: none;
+  padding: 0.5em 1em;
+  margin: 0.5em 0;
 }
+
+.create-community-button.disabled {
+  background-color: #ccc;
+  color: #666;
+  cursor: not-allowed;
+}
+
 .community-list-label {
     text-align: center;
     margin-top: 20px;

@@ -5,8 +5,8 @@ const Post = require('../models/posts');
 // GET all posts
 router.get('/', async (req, res) => {
   try {
-    const posts = await Post.find();
-    res.json(posts);
+    const posts = await Post.find().lean();
+    res.json({posts});
   } catch (err) {
     res.status(500).json({ error: err.message });
   }

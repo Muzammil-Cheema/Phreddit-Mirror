@@ -26,7 +26,7 @@ export default function Post({post, showCommunity}) {
             </div>
 
             <div className='post-stats'>
-                <span>Views: {post.views} Comments: {post.commentIDs.length}</span>
+                <span>Views: {post.views} Comments: {post.commentIDs.length} Votes: {post.voteCount}</span>
             </div>            
         </div>
     );

@@ -5,7 +5,7 @@ const Community = require('../models/communities');
 // GET /communities - Get all communities
 router.get('/', async (req, res) => {
     try {
-        const communities = await Community.find();
+        const communities = await Community.find().lean();
         res.json(communities);
     } catch (err) {
         res.status(500).json({ error: err.message });
