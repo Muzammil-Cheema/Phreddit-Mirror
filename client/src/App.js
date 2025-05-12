@@ -27,7 +27,7 @@ function App() {
           <Banner onSearch={handleSearch} />
           <div className="container">
             <SideBar />
-            <PageContent />
+            <PageContent searchQuery={searchQuery} /> 
           </div>
         </DataProvider>
       </PageProvider>
@@ -36,10 +36,10 @@ function App() {
 }
 
 function PageContent() {
+  const [searchQuery, setSearchQuery] = useState("");
   const { data } = useDataContext();
   const { currentPage, currentCommunityId } = usePageContext();
 
-  // find selections
   const selectedCommunity = data.communities.find(c => c._id === currentCommunityId);
   const selectedPost      = data.posts.find(p => p._id === currentPage);
 

@@ -48,7 +48,7 @@ const CreateCommunityButton = () => {
 };
 
 const CommunityList = () => {
-  const { currentPage, setCurrentPage, setCurrentCommunityId } = usePageContext();
+  const { currentPage, setCurrentPage, currentCommunityId, setCurrentCommunityId, } = usePageContext();
   const { data } = useDataContext();
 
   return (
@@ -61,12 +61,12 @@ const CommunityList = () => {
               style={{
                 backgroundColor:
                   currentPage === 'community' &&
-                  community._id === usePageContext().currentCommunityId
-                    ? 'rgba(255,69,0,0.7)'
-                    : '',
+                  community._id === currentCommunityId 
+                  ? 'rgba(255,69,0,0.7)'
+                  : '',
                 color:
                   currentPage === 'community' &&
-                  community._id === usePageContext().currentCommunityId
+                  community._id === currentCommunityId
                     ? 'white'
                     : '',
               }}

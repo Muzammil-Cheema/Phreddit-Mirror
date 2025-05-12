@@ -6,48 +6,93 @@ import SortingButtons from './sortingPosts.js';
 import TimeStamp from './timestamp.js';
 import { useEffect, useMemo } from 'react';
 import { useDataContext } from './dataContext.js';
-import { useSorting } from './sortingPosts.js';
-import { parseMarkdownLinks } from '../utils/markdownUtils.js';  
+import { useUserContext } from './userContext.js';
+import { parseMarkdownLinks } from '../utils/markdownUtils.js';
 
 export default function CommunityPage({ community }) {
-  const { data } = useDataContext();  
-  const { sortNewest } = useSorting();
-  console.log("Current Posts ordering: ", data.posts);
-  
-  const communityPosts = useMemo(() => {
-    return getCommunityPosts(data, community);
-  }, [data.posts, community]);
+  const {
+    data,
+    getCommunityPosts,
+    joinCommunity,
+    leaveCommunity
+  } = useDataContext();
+  const { user } = useUserContext();
 
+  const communityPosts = useMemo(
+    () => getCommunityPosts(community._id, data.homeSort),
+    [data.posts, data.comments, community._id, data.homeSort]
+  );
   useEffect(() => {
-    sortNewest();
   }, [community]);
+
+  const creator = data.users?.find(u => u._id === community.creatorId);
 
   return (
     <div className='home-page'>
-      <CommunityPageHeader community={community} communityPosts={communityPosts}/>
-      <PostList posts={communityPosts} showCommunity={false}/>
+      <CommunityPageHeader
+        community={community}
+        creator={creator}
+        user={user}
+        joinCommunity={joinCommunity}
+        leaveCommunity={leaveCommunity}
+      />
+      <PostList
+        posts={communityPosts}
+        showCommunity={false}
+        showVotes={true}
+      />
     </div>
   );
 }
 
-const CommunityPageHeader = ({ community, communityPosts }) => {
+function CommunityPageHeader({
+  community,
+  creator,
+  user,
+  joinCommunity,
+  leaveCommunity
+}) {
+  const isGuest = user?.guest === true;
+  const isMember = !isGuest && user.communities?.includes(community._id);
+
   return (
     <div className='home-page-header'>
       <h1 className="all-posts">{community.name}</h1>
       <SortingButtons />
-      {}
-      <p 
-        className="x-posts" 
+
+      <p
+        className="x-posts"
         dangerouslySetInnerHTML={{ __html: parseMarkdownLinks(community.description) }}
       />
-      <p className='x-posts'> Created <TimeStamp date={community.startDate} /></p>
+
+      <p className='x-posts'>
+        Created by{' '}
+        <strong>{creator?.displayName || 'Unknown'}</strong>{' '}
+        on <TimeStamp date={community.startDate} />
+      </p>
+
+      {!isGuest && (
+        isMember ? (
+          <button
+            onClick={() => leaveCommunity(community._id, user._id)}
+          >
+            Leave Community
+          </button>
+        ) : (
+          <button
+            onClick={() => joinCommunity(community._id, user._id)}
+          >
+            Join Community
+          </button>
+        )
+      )}
+
       <p className="x-posts">
-        {communityPosts.length} {communityPosts.length === 1 ? "Post" : "Posts"}, {community.members.length} {community.members.length === 1 ? "Member" : "Members"}
+        {community.postIDs.length}{' '}
+        {community.postIDs.length === 1 ? 'Post' : 'Posts'},{' '}
+        {community.members.length}{' '}
+        {community.members.length === 1 ? 'Member' : 'Members'}
       </p>
     </div>
   );
-}
-
-function getCommunityPosts(data, community) {
-  return data.posts.filter(post => community.postIDs.includes(post._id));
 }
