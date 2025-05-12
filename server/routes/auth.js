@@ -45,31 +45,38 @@ router.post('/register', async (req, res) => {
 });
 
 router.post('/login', async (req, res) => {
-  try {
-    const { email, password } = req.body;
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(401).json({ error: 'Invalid credentials' });
-    }
+    try {
+        const { email, password } = req.body;
+        const user = await User.findOne({ email });
+        if (!user) {
+            return res.status(401).json({ field: 'email', message: "No account with that email"});
+        }
 
-    const isMatch = await user.comparePassword(password);
-    if (!isMatch) {
-      return res.status(401).json({ error: 'Invalid credentials' });
-    }
-    res.json({
-      user: {
-        _id:            user._id,
-        firstName:      user.firstName,
-        lastName:       user.lastName,
-        email:          user.email,
-        displayName:    user.displayName,
-        reputation:     user.reputation,
-        isAdmin:        user.isAdmin,
-        createdAt:      user.createdAt
-      }
-    });
+        let isMatch;
+        try {
+            isMatch = await user.comparePassword(password);
+        } catch (bcryptErr) {
+            console.error('Error in comparePassword:', bcryptErr);
+            return res.status(501).json({ field: 'bcrypt', message: 'Server error' });
+        }
+
+        if (!isMatch) {
+            return res.status(401).json({ field: 'password', message: "Invalid password" });
+        }
+        return res.json({
+        user: {
+            _id:            user._id,
+            firstName:      user.firstName,
+            lastName:       user.lastName,
+            email:          user.email,
+            displayName:    user.displayName,
+            reputation:     user.reputation,
+            isAdmin:        user.isAdmin,
+            createdAt:      user.createdAt
+        }
+        });
   } catch (err) {
-    res.status(500).json({ error: 'Server error' });
+    res.status(500).json({ field: 'server', message: 'unexpected server error ' });
   }
 });
 

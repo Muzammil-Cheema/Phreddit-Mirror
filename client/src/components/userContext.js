@@ -35,36 +35,30 @@ export function UserProvider({ children }) {
   const [user, setUser] = useState(null);
 
   // Login function
-  const login = async (email, password) => {
-    const res = await axios.post('http://localhost:8000/auth/login', { email, password });
-    setUser(res.data.user);
-    return res.data.user;
-  };
+const login = async ({email, password}) => {
+    try {
+        const res = await axios.post('http://localhost:8000/auth/login', {email, password});
+        setUser(res.data.user);
+        // console.log("USER STATE IN LOGIN: ", user);
+        // console.log("USER RETURN FROM LOGIN: ", res.data.user);
+        return res.data.user;
+    } catch (err) {
+        // if the server gave us { field, message } (401 cases), rewrap:
+        console.log("Error in context login");
+        const data = err.response?.data;
+        if (data?.field && data?.message) {
+          const e = new Error(data.message);
+          e.field = data.field;
+          throw e;
+        }
+        throw err;
+    }
+};
 
-  // Register function
-//   const register = async ({ firstName, lastName, email, displayName, password }) => {
-//     try{
-//         const res = await axios.post('http://localhost:8000/auth/register', {
-//             firstName, lastName, email, displayName, password
-//         });
-//         setUser(res.data.user);
-//         return res.data.user;
-//     }
-//     catch(err){
-//         if (err.response?.data) {
-//             const { field, message } = err.response.data;
-//             const error = new Error(message || 'Registration failed');
-//             if (field) error.field = field;
-//             throw error;
-//         }
-//         throw err;
-//     }
-// };
-
+// Register function
 const register = async (info) => {
     try {
       const res = await axios.post('http://localhost:8000/auth/register', info);
-      setUser(res.data.user);
       return res.data.user;
     } catch (err) {
         console.log("Error in register");

@@ -1,118 +1,130 @@
 import '../stylesheets/createPages.css';
 
-import { useState, useRef }        from 'react';
-import axios                       from 'axios';
-import { TextBox, SubmitButton }   from './formSubmission.js';
-import { usePageContext }          from './pageContext.js';
+import { useState, useRef } from 'react';
+import axios from 'axios';
+import { TextBox, SubmitButton } from './formSubmission.js';
+import { usePageContext } from './pageContext.js';
 import { useUserContext } from './userContext.js';
 
 
 
 export default function WelcomePage() {
     const { setCurrentPage } = usePageContext();
-    const { setUser, register } = useUserContext();
+    const { user, setUser, login, register } = useUserContext();
     const [mode, setMode] = useState(null); // null | 'login' | 'register' | 'guest'
-    const validations = [];
   
-    // Refs for login form
-    const emailLoginRef = useRef();
-    const passwordLoginRef = useRef();
-    //Refs for register form
+    // Refs for login/register form
     const firstNameRef   = useRef();
     const lastNameRef    = useRef();
     const emailRef       = useRef();
     const displayRef     = useRef();
     const passwordRef    = useRef();
     const confirmRef     = useRef();
-    // const emailErrorTrigger = useRef(() => {});
-    // const displayNameErrorTrigger = useRef(() => {});
-  
-    // These will get filled by TextBox via addValidation
-    let validateEmail, triggerLoginEmailError;
-    let validatePass, triggerPassError;
-  
-    // Called by <SubmitButton> when you click “Submit”
-    async function doLogin() {
-      // 1) run field‐level sync checks
-      let ok = true;
-      validations.forEach(({ validateInput, triggerError }) => {
-        if (!validateInput()) {
-          triggerError();
-          ok = false;
-        }
-      });
-      if (!ok) return null;
-  
-      // 2) server‐side auth
-      try {
-        const res = await axios.post('http://localhost:8000/auth/login', {
-          email:    emailLoginRef.current.value.trim(),
-          password: passwordLoginRef.current.value.trim(),
-        });
-        setUser(res.data.user);           // store in context
-        return 'home';                    // navigate to home
-      } catch {
-        // bad creds → show error on both fields
-        triggerLoginEmailError('Invalid email or password');
-        triggerPassError ('Invalid email or password');
-        return null;
+
+
+//-------------------WELCOME-----------------------------------
+    if (mode === null) {
+        return (
+          <div className="create-page">
+            <h1>Welcome to Phreddit</h1>
+            <button onClick={() => setMode('login')}>Log In</button>
+            <button onClick={() => setMode('register')}>Register</button>
+            <button onClick={() => {
+              setUser({ guest: true });
+              setCurrentPage('home');
+            }}>
+              Continue as Guest
+            </button>
+          </div>
+        );
       }
-    }
-  
-    // 3) initial “buttons” view
-    if (!mode) {
-      return (
-        <div className="create-page">
-          <h1>Welcome to Phreddit</h1>
-          <button onClick={() => setMode('login')}>Log In</button>
-          <button onClick={() => setMode('register')}>Register</button>
-          <button onClick={() => { setUser({ guest: true }); setCurrentPage('home'); }}>
-            Continue as Guest
-          </button>
-        </div>
-      );
-    }
-  
-    // 4) login form
-    if (mode === 'login') {
-      return (
-        <div className="create-page">
-          <h2>Log In</h2>
-          <TextBox
-            labelText="Email *"
-            placeholderText="Enter your email (254 character max)"
-            maxLength={254}
-            inputRef={emailLoginRef}
-            addValidation={({ validateInput, triggerError }) => {
-              validations.push({ validateInput, triggerError });
-              validateEmail     = validateInput;
-              triggerLoginEmailError = (msg) => triggerError(msg);
-            }}
-          />
-          <TextBox
-            labelText="Password *"
-            placeholderText="Enter your password (128 character max)"
-            maxLength={128}
-            inputRef={passwordLoginRef}
-            addValidation={({ validateInput, triggerError }) => {
-              validations.push({ validateInput, triggerError });
-              validatePass     = validateInput;
-              triggerPassError = (msg) => triggerError(msg);
-            }}
-          />
-          <SubmitButton
-            innerText="Submit"
-            validations={validations}
-            updateOnSuccess={doLogin}
-            renderOnSuccess="home"
-          />
-          <button onClick={() => setMode(null)}> Return to Welcome Page</button>
-        </div>
-      );
-    }
   
 
-    // 5) (stub) register form
+
+//------------------LOGIN----------------------------------------
+if (mode === 'login') {
+    const validations = [];
+    let triggerLoginEmailError, triggerLoginPasswordError;
+  
+    async function doLogin() {
+        try {
+            const userState = await login({
+                email:    emailRef.current.value.trim(),
+                password: passwordRef.current.value.trim(),
+            });
+            // console.log("USER STATE RETURNED FROM LOGIN: ", userState);
+            return 'home';
+        } catch (err) {
+            // expect err to be { field, message }
+            console.log(err);
+            // console.log(triggerLoginEmailError);
+            // console.log(triggerLoginPasswordError);
+            if (err.field === 'email') {
+                triggerLoginEmailError(err.message || 'No account with that email');
+            } else if (err.field === 'password') {
+                triggerLoginPasswordError(err.message || 'Incorrect password');
+            } else {
+            // fallback: generic on both
+                triggerLoginEmailError('Invalid credentials');
+                triggerLoginPasswordError('Invalid credentials');
+            }
+            return undefined;
+        }
+    }
+  
+    return (
+      <div className="create-page">
+        <h2>Log In</h2>
+  
+        <TextBox
+          labelText="Email *"
+          placeholderText="Enter your email"
+          maxLength={254}
+          inputRef={emailRef}
+          addValidation={({ validateInput, triggerError }) => {
+            // built-in “not empty” rule
+            validations.push({ validateInput, triggerError });
+            // capture the trigger so we can call it in doLogin()
+            triggerLoginEmailError = (msg) => triggerError(msg);
+          }}
+        />
+  
+        <TextBox
+          labelText="Password *"
+          placeholderText="Enter your password"
+          maxLength={128}
+          inputRef={passwordRef}
+          addValidation={({ validateInput, triggerError }) => {
+            // built-in “not empty” rule
+            validations.push({ validateInput, triggerError });
+            triggerLoginPasswordError = (msg) => triggerError(msg);
+          }}
+        />
+  
+        <SubmitButton
+          innerText="Submit"
+          validations={validations}
+          updateOnSuccess={async () => {
+            const dest = await doLogin();
+            if (dest === 'home') {   //On successful login, go home
+                console.log("User object: ", user);
+                setCurrentPage('home');
+            }
+            // Else, we stay on login and dont navigate anywhere
+            return null;
+          }}
+          renderOnSuccess={null}        // Navigation handled with doLogin and updateOnSuccess
+        />
+  
+        <button onClick={() => setMode(null)}> Return To Welcome Page </button>
+      </div>
+    );
+  }
+  
+  
+
+
+//------------------REGISTER----------------------------------------
     if (mode === 'register') {
         let triggerEmailError;
         let triggerDisplayNameError;
@@ -143,7 +155,7 @@ export default function WelcomePage() {
                     triggerDisplayNameError(err.message);
                 } else {
                     // some other
-                    alert(err.message || 'Registration failed unexpectedly');
+                    alert('Registration failed unexpectedly');
                 }
                 return undefined;
             }
@@ -267,7 +279,7 @@ export default function WelcomePage() {
               renderOnSuccess={null}
             />
 
-            <button onClick={() => setMode(null)}> Return to Welcome Page </button>
+            <button onClick={() => setMode(null)}> Return To Welcome Page </button>
           </div>
         );
     }
