@@ -35,7 +35,7 @@ export default function PostPage({ post }) {
         <TimeStamp date={post.postedDate}/>
       </div>
 
-      <p className="post-author">{post.postedBy}</p>
+      <p className="post-author">{post.createdBy.displayName}</p>
       <h1 className="post-title">{post.title}</h1>
       <p className="post-linkFlair">
         {findLinkFlair({ data }, post)}

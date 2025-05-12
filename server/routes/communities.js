@@ -5,17 +5,19 @@ const Community = require('../models/communities');
 // GET /communities - Get all communities
 router.get('/', async (req, res) => {
     try {
-        const communities = await Community.find().lean();
-        res.json(communities);
+      const comms = await Community.find()
+        .populate('createdBy', 'displayName')
+        .lean();
+      res.json(comms);
     } catch (err) {
-        res.status(500).json({ error: err.message });
+      res.status(500).json({ error: err.message });
     }
 });
 
 // GET /communities/:id - Get a single community by its ID
 router.get('/:id', async (req, res) => {
     try {
-        const community = await Community.findById(req.params.id);
+        const community = await Community.findById(req.params.id).populate('createdBy', 'displayName');
         if (!community) return res.status(404).json({ error: 'Community not found' });
         res.json(community);
     } catch (err) {
@@ -26,11 +28,15 @@ router.get('/:id', async (req, res) => {
 // POST /communities - Create a new community
 router.post('/', async (req, res) => {
     try {
-        const newCommunity = new Community(req.body);
-        const savedCommunity = await newCommunity.save();
-        res.status(201).json(savedCommunity);
+      const newComm = new Community(req.body);
+      await newComm.save();
+      await newComm.populate('createdBy', 'displayName');
+      res.status(201).json(newComm);
     } catch (err) {
-        res.status(400).json({ error: err.message });
+      if (err.code === 11000 && err.keyValue.name) {
+        return res.status(400).json({ field: 'name', message: 'That community name is already in use.' });
+      }
+      res.status(400).json({ field: null, message: err.message });
     }
 });
 

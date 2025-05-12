@@ -13,7 +13,7 @@ export default function HomePage() {
   const { user }      = useUserContext();
   const postsInitiallySorted = useRef(false);
 
-  // 1) initial sort by newest
+  // initial sort by newest
   useEffect(() => {
     if (!postsInitiallySorted.current && data.posts.length > 0) {
       sortNewest();
@@ -21,13 +21,13 @@ export default function HomePage() {
     }
   }, [data.posts]);
 
-  // 2) not-yet-chosen (shouldn’t happen)  
+  // user-not-yet-chosen (shouldn’t happen)  
   if (!user) return null;
 
-  // 3) extract guest vs registered
+  // extract guest vs registered
   const isGuest = user.guest === true;
 
-  // 4) for registered users, partition into mine vs others
+  // for registered users, partition into mine vs others
   let minePosts = [], otherPosts = [];
   if (!isGuest) {
     const mineComms = data.communities.filter(c =>
@@ -55,7 +55,7 @@ export default function HomePage() {
           {minePosts.map(post => (
             <Post key={post._id} post={post} showCommunity={true} />
           ))}
-          {minePosts.length > 0 && <hr className='home-divider' />}
+          {minePosts.length > 0 && <hr className='post-divider' />}
           {otherPosts.map(post => (
             <Post key={post._id} post={post} showCommunity={true} />
           ))}

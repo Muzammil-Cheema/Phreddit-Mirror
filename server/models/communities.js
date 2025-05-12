@@ -5,6 +5,7 @@ const communitySchema = new mongoose.Schema({
     name: {
         type: String,
         required: [true, 'Community name is required'],
+        unique: true,
         maxlength: [100, 'Community name must be 100 characters or less']
     },
     description: {
@@ -23,7 +24,12 @@ const communitySchema = new mongoose.Schema({
     members: [{
         type: String,
         required: [true, 'At least one member is required']
-    }]
+    }],
+    createdBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref:  'User',
+        required: true
+    }
 }, { toJSON: { virtuals: true }, toObject: { virtuals: true } });
 
 //virtual fields (dynamically computed data, when accessed)//

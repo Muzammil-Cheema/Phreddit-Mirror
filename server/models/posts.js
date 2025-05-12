@@ -14,10 +14,10 @@ const postSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId, //array//
         ref: "LinkFlair"
     },
-    postedBy: {
-        type: String,
-        required: [true, 'Posted by is required']
-    },
+    // postedBy: {
+    //     type: String,
+    //     required: [true, 'Posted by is required']
+    // },
     postedDate: {
         type: Date,
         default: Date.now
@@ -41,11 +41,36 @@ const postSchema = new mongoose.Schema({
     downvotedBy:[{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User' 
-    }]
+    }],
+    createdBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: [true, "createdBy is required"],
+    },
 }, {toJSON: {virtuals:true}, toObject: {virtuals:true}});
+
+
 
 postSchema.virtual('url').get(function() {
     return `posts/${this._id}`;
 });
+postSchema.virtual("postedBy").get(function() {
+    return this.createdBy?.displayName ?? "Posted by unknown";
+});
+
+
+
+// auto‐populate createdBy → displayName on finds:
+function autopopulateCreatedBy(next) {
+    this.populate("createdBy", "displayName");
+    next();
+}
+  
+postSchema
+.pre("find",     autopopulateCreatedBy)
+.pre("findOne",  autopopulateCreatedBy)
+.pre("findById", autopopulateCreatedBy);
+
+
 
 module.exports = mongoose.model('Post', postSchema);

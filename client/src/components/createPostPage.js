@@ -1,22 +1,33 @@
 // src/components/createPostPage.js
 import '../stylesheets/createPages.css';
 
-import axios from 'axios';
 import { useState, useRef } from 'react';
 import { TextBox, SubmitButton, Dropdown } from './formSubmission';
 import { useDataContext } from './dataContext';
+import { useUserContext } from './userContext';
 import { validateHyperlinks } from '../utils/markdownUtils';
 
 export default function CreatePostPage() {
   const { data, updateCommunities, createPost, createLinkFlair } = useDataContext();
+  const { user } = useUserContext();
   const [selectedCommunity, setSelectedCommunity] = useState(null);
   const [selectedLinkFlair, setSelectedLinkFlair] = useState({ content: "No LinkFlair", id: "none" });
   const validations = [];
 
   const titleRef = useRef(null);
   const bodyRef = useRef(null);
-  const usernameRef = useRef(null);
+  // const usernameRef = useRef(null);
   const linkFlairRef = useRef(null);
+
+
+  //Makes communities that the user is a part of show up before other communities. 
+  const memberCommunities = data.communities.filter(c =>
+    c.members.includes(user.displayName)
+  );
+  const otherCommunities = data.communities.filter(c =>
+    !c.members.includes(user.displayName)
+  );
+  const sortedCommunities = [...memberCommunities, ...otherCommunities];
 
   return (
     <div className="create-page">
@@ -24,7 +35,7 @@ export default function CreatePostPage() {
 
       <Dropdown 
         label='Community'
-        items={data.communities}
+        items={sortedCommunities}
         selectedItem={selectedCommunity}
         setSelectedItem={setSelectedCommunity}
         getItemName={(community) => community.name}
@@ -68,22 +79,23 @@ export default function CreatePostPage() {
         inputRef={bodyRef} 
         addValidation={(f) => validations.push(f)}
       />
-      <TextBox 
+      {/* <TextBox 
         labelText='Username *' 
         placeholderText='Enter your Username (cannot be empty)' 
         maxLength={-1} 
         inputRef={usernameRef} 
         addValidation={(f) => validations.push(f)}
-      />
+      /> */}
       
       <SubmitButton 
         innerText="Submit Post" 
         validations={validations} 
         updateOnSuccess={() => 
           addPost(
-            { updateCommunities, createPost, createLinkFlair },
-            [titleRef, bodyRef, usernameRef, linkFlairRef],
-            [selectedCommunity, selectedLinkFlair]
+            { updateCommunities, createPost, createLinkFlair},
+            [titleRef, bodyRef, linkFlairRef],
+            [selectedCommunity, selectedLinkFlair],
+            { user }
           )
         }
         renderOnSuccess="home"
@@ -102,9 +114,8 @@ async function handleLinkFlair({ createLinkFlair }, linkFlairRef, selectedLinkFl
   return newFlair._id;
 }
 
-async function addPost({ updateCommunities, createPost, createLinkFlair}, [titleRef, bodyRef, usernameRef, linkFlairRef], [selectedCommunity, selectedLinkFlair]) {
+async function addPost({ updateCommunities, createPost, createLinkFlair}, [titleRef, bodyRef, linkFlairRef], [selectedCommunity, selectedLinkFlair], { user }) {
   const title = titleRef.current.value.trim();
-  const user = usernameRef.current.value.trim();
   const body = bodyRef.current.value.trim();
 
   // Validate hyperlinks in the post body.
@@ -115,7 +126,7 @@ async function addPost({ updateCommunities, createPost, createLinkFlair}, [title
   }
 
   const flairID = await handleLinkFlair({createLinkFlair}, linkFlairRef, selectedLinkFlair);
-  const postInfo = {title, content: body, postedBy: user};
+  const postInfo = {title, content: body, createdBy: user._id};
   if (flairID) {
     postInfo.linkflairID = flairID;
   }  

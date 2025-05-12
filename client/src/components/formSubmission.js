@@ -58,14 +58,15 @@ export const SubmitButton = ({ innerText, validations, updateOnSuccess, renderOn
         });
 
         if (allValid) {
-            const optionalDest = await updateOnSuccess();
+            //Undefined is used to stay on page. Null is used to defer to renderOnSuccess for navigation 
+            let optionalDest = await updateOnSuccess();
             console.log("All input validation checks passed!");
-            const dest = optionalDest ?? renderOnSuccess;
-            if (typeof dest === "string" && dest.length > 0) {
-              setCurrentPage(dest);
+            if (optionalDest === null)  optionalDest = renderOnSuccess;
+            if (typeof optionalDest === "string" && optionalDest.length > 0) {
+              setCurrentPage(optionalDest);
             }
         } else {
-            console.log("Form has errors.");
+            console.log("Form has input errors.");
         }
     };
 
@@ -82,14 +83,12 @@ export const Dropdown = ({ label, items, selectedItem, setSelectedItem, getItemN
         setIsOpen(!isOpen);
     };
 
-    //OnClick function for dropdown menu selections
     const handleSelection = (item) => {
         setSelectedItem(item);
         setIsOpen(false); 
         setError(""); 
     };
 
-    // Validation function for Dropdown
     const validateInput = required ? () => Boolean(selectedItem) : () => true;
 
     // Trigger error message dynamically based on the selectedItem

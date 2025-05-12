@@ -23,11 +23,19 @@ export function DataProvider({ children }) {
       const communities = comRes.data.map(c => ({   //Make sure that date objects are correctly stored (not in string format when reading from DB)
         ...c,
         startDate: new Date(c.startDate),
+        createdBy: {
+          _id:         c.createdBy._id,
+          displayName: c.createdBy.displayName,
+        }
       }));
   
       const posts = postRes.data.map(p => ({
         ...p,
         postedDate: new Date(p.postedDate),
+        createdBy: {
+          _id:          p.createdBy._id,
+          displayName:  p.createdBy.displayName,
+        }
       }));
   
       const comments = comtRes.data.map(c => ({
@@ -93,20 +101,32 @@ export function DataProvider({ children }) {
   };
 
   // POST single items to the db
-  const createCommunity = async ({ name, description, members }) => {
-    const { data: created } = await axios.post(
-      'http://localhost:8000/communities',
-      { name, description, members }
-    );
-
-    created.startDate = new Date(created.startDate);
-
-    setData(prev => ({
-      ...prev,
-      communities: [...prev.communities, created],
-    }));
-
-    return created;
+  const createCommunity = async ({ name, description, members, createdBy }) => {
+    try {
+      const { data: created } = await axios.post(
+        'http://localhost:8000/communities',
+        { name, description, members, createdBy }
+      );
+  
+      created.startDate = new Date(created.startDate);
+  
+      setData(prev => ({
+        ...prev,
+        communities: [...prev.communities, created],
+      }));
+  
+      return created;
+    } catch (e){
+      console.log(e);
+      const data = e.response?.data;
+      if (data.field === "name"){
+        console.log("Error caught");
+        const error = new Error(data.message);
+        error.field = data.field;
+        throw error;
+      }
+      throw e;
+    }
   };
 
   const createPost = async (postInfo) => {

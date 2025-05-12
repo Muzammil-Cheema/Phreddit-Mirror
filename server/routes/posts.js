@@ -5,7 +5,8 @@ const Post = require('../models/posts');
 // GET all posts
 router.get('/', async (req, res) => {
   try {
-    const posts = await Post.find().lean();
+    const posts = await Post.find()
+      .populate('createdBy', 'displayName').lean();                         
     res.json(posts);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -15,7 +16,7 @@ router.get('/', async (req, res) => {
 // GET a single post by ID
 router.get('/:id', async (req, res) => {
   try {
-    const post = await Post.findById(req.params.id);
+    const post = await Post.findById(req.params.id).populate('createdBy', 'displayName');
     if (!post) return res.status(404).json({ error: 'Post not found' });
     res.json(post);
   } catch (err) {
@@ -27,7 +28,10 @@ router.get('/:id', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const newPost = new Post(req.body);
+
     await newPost.save();
+    // re-populate so that the client can immediately see displayName
+    await newPost.populate('createdBy', 'displayName');
     res.status(201).json(newPost);
   } catch (err) {
     res.status(400).json({ error: err.message });

@@ -14,7 +14,7 @@ export default function Post({post, showCommunity}) {
             <div className='post-header'>
                 {showCommunity && <span className='post-community'>{findCommunity({ data }, post)}</span>}
                 {showCommunity && <span className='separator'>|</span>}
-                <span className='post-author'>{post.postedBy}</span>
+                <span className='post-author'>{post.createdBy.displayName}</span>
                 <span className='separator'>|</span>
                 <TimeStamp date={post.postedDate}/>
             </div>
