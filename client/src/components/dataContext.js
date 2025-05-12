@@ -158,6 +158,14 @@ export function DataProvider({ children }) {
     return newFlair;
   };
 
+  // in dataContext (or wherever)
+const getAllPosts = () =>
+  axios.get('http://localhost:8000/api/posts').then(r => r.data);
+
+const getAllCommunities = () =>
+  axios.get('http://localhost:8000/api/communities').then(r => r.data);
+
+
   return (
     <DataContext.Provider value={{
       data,

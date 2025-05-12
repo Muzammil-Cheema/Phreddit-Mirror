@@ -2,6 +2,7 @@
 import '../stylesheets/sidebar.css';
 import { usePageContext } from './pageContext.js';
 import { useDataContext } from './dataContext.js';
+import { useUserContext } from './userContext.js';
 
 export default function SideBar() {
   return (
@@ -32,16 +33,19 @@ const HomeLink = () => {
 
 const CreateCommunityButton = () => {
   const { currentPage, setCurrentPage } = usePageContext();
+  const { user } = useUserContext();
+  const isGuest = user?.guest === true;
 
   return (
     <button
-      className="create-community-button"
+      className={`create-community-button ${isGuest ? 'disabled' : ''}`}
       style={{
         backgroundColor:
-          currentPage === 'create community' ? 'rgb(255, 69, 0, 0.7)' : '',
+          currentPage === 'create community' ? 'rgba(255, 69, 0, 0.7)' : '',
         color: currentPage === 'create community' ? 'white' : '',
       }}
-      onClick={() => setCurrentPage('create community')}
+      disabled={isGuest}
+      onClick={isGuest ? undefined : () => setCurrentPage('create community')}
     >
       Create Community
     </button>
