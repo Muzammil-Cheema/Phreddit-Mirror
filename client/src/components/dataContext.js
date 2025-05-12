@@ -24,8 +24,8 @@ export function DataProvider({ children }) {
         ...c,
         startDate: new Date(c.startDate),
       }));
-  
-      const posts = postRes.data.map(p => ({
+      const rawPosts = Array.isArray(postRes.data) ? postRes.data : [];
+      const posts = rawPosts.map(p => ({
         ...p,
         postedDate: new Date(p.postedDate),
       }));
@@ -158,12 +158,53 @@ export function DataProvider({ children }) {
     return newFlair;
   };
 
+const votePost = async (postId, type) => {
+    try {
+      const { data: { voteCount } } = await axios.post(
+        `http://localhost:8000/posts/${postId}/vote`,
+        { type },
+        { withCredentials: true }
+      );
+      updatePosts(posts =>
+        posts.map(p =>
+          p._id === postId ? { ...p, voteCount } : p
+        )
+      );
+      return voteCount;
+    } catch (err) {
+      console.error('Error voting post:', err);
+      throw err;
+    }
+  };
+
+  /**
+   * Vote on a comment. type = 'upvote' | 'downvote'
+   * Updates backend and local state.voteCount
+   */
+  const voteComment = async (commentId, type) => {
+    try {
+      const { data: { voteCount } } = await axios.post(
+        `http://localhost:8000/comments/${commentId}/vote`,
+        { type },
+        { withCredentials: true }
+      );
+      updateComments(comments =>
+        comments.map(c =>
+          c._id === commentId ? { ...c, voteCount } : c
+        )
+      );
+      return voteCount;
+    } catch (err) {
+      console.error('Error voting comment:', err);
+      throw err;
+    }
+  };
   // in dataContext (or wherever)
 const getAllPosts = () =>
-  axios.get('http://localhost:8000/api/posts').then(r => r.data);
+  axios.get('http://localhost:8000/posts').then(r => r.data);
 
 const getAllCommunities = () =>
-  axios.get('http://localhost:8000/api/communities').then(r => r.data);
+  axios.get('http://localhost:8000/communities').then(r => r.data);
 
 
   return (
@@ -176,7 +217,9 @@ const getAllCommunities = () =>
       createCommunity,
       createPost,
       createComment,
-      createLinkFlair
+      createLinkFlair,
+      votePost,
+      voteComment
     }}>
       {children}
     </DataContext.Provider>

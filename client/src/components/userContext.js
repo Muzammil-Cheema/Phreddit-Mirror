@@ -33,12 +33,13 @@ const UserContext = createContext({
  */
 export function UserProvider({ children }) {
   const [user, setUser] = useState(null);
-
   // Login function
 const login = async ({email, password}) => {
     try {
         const res = await axios.post('http://localhost:8000/auth/login', {email, password});
+        console.log("loging response", res.data);
         setUser(res.data.user);
+        console.log(res.data.user);
         // console.log("USER STATE IN LOGIN: ", user);
         // console.log("USER RETURN FROM LOGIN: ", res.data.user);
         return res.data.user;

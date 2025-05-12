@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
+const session     = require('express-session');
+const MongoStore  = require('connect-mongo');
 
 const communityRoutes = require('./routes/communities');
 const postRoutes      = require('./routes/posts');
@@ -11,7 +13,32 @@ const authRoutes      = require('./routes/auth');
 const app = express();
 const port = 8000;
 
-app.use(cors());
+app.use(
+  session({
+    secret: 'a-super-secret-key',        // pick something unique
+    resave: false,
+    saveUninitialized: false,
+    store: MongoStore.create({
+      mongoUrl: 'mongodb://127.0.0.1:27017/phreddit'
+    }),
+    cookie: {
+      httpOnly: true,
+      secure: false, // set to true if you ever serve over HTTPS
+      maxAge: 1000 * 60 * 60 * 24 // 1 day
+    }
+  })
+);
+
+const authMw = require('./middleware/auth');
+app.use(authMw);
+
+app.use(
+  cors({
+    origin: 'http://localhost:3000',  // your React dev URL
+    credentials: true,                // <— allow cookies/auth headers
+  })
+);
+
 app.use(express.json());
 app.use('/auth',      authRoutes);
 app.use('/communities', communityRoutes);

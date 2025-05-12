@@ -4,3 +4,10 @@ module.exports = (req, res, next) => {
     });
     next();
 };
+const User = require('../models/user.js');
+module.exports = async function(req, res, next) {
+  if (req.session?.userId) {
+    req.user = await User.findById(req.session.userId);
+  }
+  next();
+};

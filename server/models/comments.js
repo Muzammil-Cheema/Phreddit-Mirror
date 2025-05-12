@@ -18,7 +18,11 @@ const commentSchema = new mongoose.Schema({
     commentedDate: {
         type: Date,
         default: Date.now
-    }
+    },
+    voteCount:   { type: Number, default: 0 },
+    upvotedBy:   [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    downvotedBy: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+    
 }, {toJSON: {virtuals: true}, toObject: {virtuals: true}} );
 
 commentSchema.virtual('url').get(function() {

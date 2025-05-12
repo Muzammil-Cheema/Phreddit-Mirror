@@ -10,10 +10,13 @@ import { useUserContext }        from './userContext.js';
 import { findCommunity, findLinkFlair } from './post.js';
 
 export default function PostPage({ post }) {
-  const { data, updatePosts } = useDataContext();
+  const { data, updatePosts, votePost } = useDataContext();
   const { setCurrentPage, setRepliedToObjectID, setRepliedToPostID } = usePageContext();
   const { user } = useUserContext();
   const isGuest = user?.guest === true;
+  const myId = user._id;
+  const hasUpvoted = post.upvotedBy?.includes(myId) ?? false;
+  const hasDownvoted = post.downvotedBy?.includes(myId) ?? false;
 
   useEffect(() => {
     // increment local view count
@@ -51,7 +54,27 @@ export default function PostPage({ post }) {
 
       {/* hide Add a Comment button for guests */}
       {!isGuest && (
+        <div className="post-vote-controls">
+          <button
+            disabled={user.reputation < 50 || hasUpvoted}
+            onClick={() => votePost(post._id, 'upvote')}
+          >
+            ▲
+          </button>
+          <span className="vote-count">{post.voteCount}</span>
+          <button
+            disabled={user.reputation < 50 || hasDownvoted}
+            onClick={() => votePost(post._id, 'downvote')}
+          >
+            ▼
+          </button>
+        </div>
+      )}
+      
+      {/* Add Comment button for registered users */}
+      {!isGuest && (
         <button
+          className="add-comment-button"
           onClick={() =>
             handleDirectComment({ setCurrentPage, setRepliedToObjectID }, post._id)
           }
@@ -60,7 +83,7 @@ export default function PostPage({ post }) {
         </button>
       )}
 
-      <hr className='separator' />
+      <hr className="separator" />
 
       {/* pass isGuest so comments can disable their controls */}
       <CommentList post={post} isGuest={isGuest} />
