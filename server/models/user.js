@@ -1,9 +1,9 @@
-const mongoosse = require('mongoose');
+const mongoose = require('mongoose');
 const bcrypt = require('bcrypt');
 
 const SALT_ROUNDS = 10;
 
-const userSchema = new mongoosse.Schema({
+const userSchema = new mongoose.Schema({
     firstName: {
         type: String,
         required: true,
@@ -64,4 +64,4 @@ userSchema.pre('save', async function (next) {
     return bcrypt.compare(plaintextPassword, this.passwordHash);
  };
 
- module.exports = mongoosse.model('User', userSchema);
+ module.exports = mongoose.model('User', userSchema);
