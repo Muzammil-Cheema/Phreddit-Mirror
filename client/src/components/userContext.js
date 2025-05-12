@@ -29,7 +29,7 @@ const UserContext = createContext({
  * Provides user authentication state throughout the app.
  * `user === null`     => not chosen login/register/guest yet
  * `user.guest === true` => guest user
- * otherwise `user` is an authenticated User object
+ * otherwise `user` is an authenticated User
  */
 export function UserProvider({ children }) {
   const [user, setUser] = useState(null);
@@ -42,12 +42,43 @@ export function UserProvider({ children }) {
   };
 
   // Register function
-  const register = async ({ firstName, lastName, email, displayName, password }) => {
-  const res = await axios.post('http://localhost:8000/auth/register', {
-    firstName, lastName, email, displayName, password
-  });
-  setUser(res.data.user);
-  return res.data.user;
+//   const register = async ({ firstName, lastName, email, displayName, password }) => {
+//     try{
+//         const res = await axios.post('http://localhost:8000/auth/register', {
+//             firstName, lastName, email, displayName, password
+//         });
+//         setUser(res.data.user);
+//         return res.data.user;
+//     }
+//     catch(err){
+//         if (err.response?.data) {
+//             const { field, message } = err.response.data;
+//             const error = new Error(message || 'Registration failed');
+//             if (field) error.field = field;
+//             throw error;
+//         }
+//         throw err;
+//     }
+// };
+
+const register = async (info) => {
+    try {
+      const res = await axios.post('http://localhost:8000/auth/register', info);
+      setUser(res.data.user);
+      return res.data.user;
+    } catch (err) {
+        console.log("Error in register");
+        const data = err.response?.data;
+        if (data?.field && data?.message) {
+            // build an Error object that carries the `field`
+            const e = new Error(data.message);
+            e.field = data.field;
+            console.log("ERROR OBJECT: ", e);
+            console.log("ERROR FIELD: ", e.field);
+            throw e;
+        }
+        throw err;
+    }
 };
 
   // Logout function
@@ -57,7 +88,7 @@ export function UserProvider({ children }) {
   };
 
   return (
-    <UserContext.Provider value={{ user, login, register, logout }}>
+    <UserContext.Provider value={{ user, setUser, login, register, logout,  }}>
       {children}
     </UserContext.Provider>
   );

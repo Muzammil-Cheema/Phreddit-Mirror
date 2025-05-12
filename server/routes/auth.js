@@ -3,33 +3,45 @@ const router = express.Router();
 const User = require('../models/user');
 
 router.post('/register', async (req, res) => {
-  try {
-    const { firstName, lastName, displayName, email, password } = req.body;
-    const newUser = new User({
-      firstName,
-      lastName,
-      displayName,
-      email,
-      passwordHash: password,
-      reputation: 100,
-      isAdmin: false
-    });
-    await newUser.save();
-    res.status(201).json({
-      user: {
-        _id:        newUser._id,
-        firstName:  newUser.firstName,
-        lastName:   newUser.lastName,
-        displayName:newUser.displayName,
-        email:      newUser.email,
-        reputation: newUser.reputation,
-        isAdmin:    newUser.isAdmin,
-        createdAt:  newUser.createdAt
-      }
-    });
-  } catch (err) {
-    res.status(400).json({ error: err.message });
-  }
+    try {
+      const { firstName, lastName, email, displayName, password } = req.body;
+      const newUser = new User({
+        firstName,
+        lastName,
+        email,
+        displayName,
+        passwordHash: password,
+        reputation: 100,
+        isAdmin: false,
+      });
+      await newUser.save();
+  
+      // send back just the bits the client needs
+      return res.status(201).json({
+        user: {
+          _id:         newUser._id,
+          firstName:   newUser.firstName,
+          lastName:    newUser.lastName,
+          email:        newUser.email,
+          displayName:       newUser.displayName,
+          reputation:  newUser.reputation,
+          isAdmin:     newUser.isAdmin,
+          createdAt:   newUser.createdAt
+        }
+      });
+    } catch (err) {
+        // Mongo duplicate‐key code
+        if (err.code === 11000) {
+            const field = Object.keys(err.keyValue)[0];
+            const message =
+            field === 'email'
+                ? 'That email is already registered.'
+                : 'That display name is already taken.';
+            return res.status(400).json({ field, message });
+        }
+        // fallback
+        return res.status(500).json({ field: null, message: 'Server error' });
+    }
 });
 
 router.post('/login', async (req, res) => {
@@ -46,15 +58,14 @@ router.post('/login', async (req, res) => {
     }
     res.json({
       user: {
-        _id:        user._id,
-        firstName:  user.firstName,
-        lastName:   user.lastName,
-        displayName:user.displayName,
-        email:      user.email,
-        reputation: user.reputation,
-        isAdmin:    user.isAdmin,
-        createdAt:  user.createdAt,
-        communities:user.communities
+        _id:            user._id,
+        firstName:      user.firstName,
+        lastName:       user.lastName,
+        email:          user.email,
+        displayName:    user.displayName,
+        reputation:     user.reputation,
+        isAdmin:        user.isAdmin,
+        createdAt:      user.createdAt
       }
     });
   } catch (err) {

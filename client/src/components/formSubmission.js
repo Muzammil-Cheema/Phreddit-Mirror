@@ -20,9 +20,13 @@ export const TextBox = ({labelText, placeholderText, maxLength, inputRef, addVal
         return true;
     }
 
-    function triggerError() {
-        const value = inputRef.current.value;
+    function triggerError(msg) {
+        if (msg) {
+            setErrorMessage(msg);
+            return;
+        }
 
+        const value = inputRef.current.value;
         if (value.trim() === "") {
             setErrorMessage(`${labelText} cannot be empty.`);
         } else if (maxLength !== -1 && value.length > maxLength) {
@@ -55,12 +59,15 @@ export const SubmitButton = ({ innerText, validations, updateOnSuccess, renderOn
 
         if (allValid) {
             const optionalDest = await updateOnSuccess();
-            console.log("Form submitted successfully!");
-            setCurrentPage(optionalDest || renderOnSuccess);
-          } else {
+            console.log("All input validation checks passed!");
+            const dest = optionalDest ?? renderOnSuccess;
+            if (typeof dest === "string" && dest.length > 0) {
+              setCurrentPage(dest);
+            }
+        } else {
             console.log("Form has errors.");
-          }
-        };
+        }
+    };
 
     return <button className="submit-button" onClick={handleSubmit}> {innerText} </button>;
 }
