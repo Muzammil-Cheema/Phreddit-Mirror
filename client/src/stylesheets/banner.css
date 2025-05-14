@@ -9,7 +9,7 @@
 .container {
     display: flex;
     margin-top: 60px;
-    height: calc(100vh - 60px);
+    height: calc(100vh - 160px);
 }
 .website-title{
     color: rgb(255, 69, 0, 0.7);

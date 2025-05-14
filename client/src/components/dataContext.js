@@ -89,6 +89,17 @@ export function DataProvider({ children }) {
     });
   };
 
+  const updateComment = async (id, changes) => {
+    const { data: updated } = await axios.put(
+      `http://localhost:8000/comments/${id}`,
+      changes
+    );
+    setData(prev => ({
+      ...prev,
+      comments: prev.comments.map(c => c._id === id ? updated : c)
+    }));
+  };
+
   const updateLinkFlairs = (updater) => {
     setData(prev => {
       const linkFlairs = typeof updater === 'function'
@@ -152,11 +163,12 @@ export function DataProvider({ children }) {
   const createComment = async (commentInfo) => {
     try {
       const { data: created } = await axios.post(
-        'http://localhost:8000/posts',
+        'http://localhost:8000/comments',
         commentInfo
       );
+      if (!created._id) throw new Error("Server didn't return a new comment ID");
 
-      created.postedDate = new Date(created.postedDate);
+      created.commentedDate = new Date(created.commentedDate);
 
       setData(prev => ({
         ...prev,
@@ -178,13 +190,6 @@ export function DataProvider({ children }) {
     return newFlair;
   };
 
-  // in dataContext (or wherever)
-const getAllPosts = () =>
-  axios.get('http://localhost:8000/api/posts').then(r => r.data);
-
-const getAllCommunities = () =>
-  axios.get('http://localhost:8000/api/communities').then(r => r.data);
-
 
   return (
     <DataContext.Provider value={{
@@ -192,6 +197,7 @@ const getAllCommunities = () =>
       updateCommunities,
       updatePosts,
       updateComments,
+      updateComment, 
       updateLinkFlairs,
       createCommunity,
       createPost,

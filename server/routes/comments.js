@@ -28,20 +28,24 @@ router.post('/', async (req, res) => {
   try {
     const newComment = new Comment(req.body);
     await newComment.save();
+    await newComment.populate('createdBy', 'displayName');
     res.status(201).json(newComment);
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
 });
 
-// PUT update a comment (e.g. add a reply ID)
+// PUT update a comment (like update the commentIDs array)
 router.put('/:id', async (req, res) => {
   try {
-    const updated = await Comment.findByIdAndUpdate(req.params.id, req.body, { new: true });
-    if (!updated) return res.status(404).json({ error: 'Comment not found' });
+    const updated = await Comment.findByIdAndUpdate(req.params.id,{ $set: req.body },{ new: true, runValidators: true }
+    );
+    if (!updated) {
+      return res.status(404).json({ error: 'Comment not found' });
+    }
     res.json(updated);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    res.status(500).json({ error: err.message });
   }
 });
 

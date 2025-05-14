@@ -3,11 +3,13 @@ import TimeStamp from './timestamp.js';
 import { parseMarkdownLinks } from '../utils/markdownUtils.js';
 import { useDataContext } from './dataContext.js';
 import { usePageContext } from './pageContext.js';
+import { useUserContext } from './userContext.js';
 
 export default function Comment({ commentID, level }) {
-
   const { data } = useDataContext();
   const { setCurrentPage, setRepliedToObjectID, repliedToPostID } = usePageContext();
+  const { user } = useUserContext();
+  const isGuest = user?.guest === true;
   const comment = data.comments.find(c => c._id === commentID);
 
   if (!comment) {
@@ -40,7 +42,7 @@ export default function Comment({ commentID, level }) {
         className="comment-content"
         dangerouslySetInnerHTML={{ __html: parseMarkdownLinks(comment.content) }}
       />
-      <button className="reply-button" onClick={handleReply}>
+      <button className="reply-button" disabled={isGuest} onClick={handleReply}>
         Reply
       </button>
       {replies.length > 0 && (
