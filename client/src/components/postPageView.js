@@ -1,3 +1,4 @@
+// src/components/postPageView.js
 import '../stylesheets/post.css';
 import '../stylesheets/postPageView.css';
 import { parseMarkdownLinks }    from '../utils/markdownUtils.js';
@@ -10,13 +11,13 @@ import { useUserContext }        from './userContext.js';
 import { findCommunity, findLinkFlair } from './post.js';
 
 export default function PostPage({ post }) {
-  const { data, updatePosts } = useDataContext();
+  const { data, updatePosts, votePost } = useDataContext();
   const { setCurrentPage, setRepliedToObjectID, setRepliedToPostID } = usePageContext();
   const { user } = useUserContext();
   const isGuest = user?.guest === true;
 
   useEffect(() => {
-    // increment local view count
+    // increment view count locally only once
     setRepliedToPostID(post._id);
     updatePosts(prev =>
       prev.map(p =>
@@ -49,9 +50,23 @@ export default function PostPage({ post }) {
         Views: {post.views}, Comments: {post.commentIDs.length}, Votes: {post.voteCount}
       </p>
 
-      {/* hide Add a Comment button for guests */}
+      {!isGuest && (
+        <div className="vote-controls">
+          <button
+            onClick={() => votePost(post._id, 'upvote')}
+            disabled={user.reputation < 50}
+          >▲</button>
+          <span>{post.voteCount}</span>
+          <button
+            onClick={() => votePost(post._id, 'downvote')}
+            disabled={user.reputation < 50}
+          >▼</button>
+        </div>
+      )}
+
       {!isGuest && (
         <button
+          className="add-comment-button"
           onClick={() =>
             handleDirectComment({ setCurrentPage, setRepliedToObjectID }, post._id)
           }
@@ -60,9 +75,7 @@ export default function PostPage({ post }) {
         </button>
       )}
 
-      <hr className='separator' />
-
-      {/* pass isGuest so comments can disable their controls */}
+      <hr className="separator" />
       <CommentList post={post} isGuest={isGuest} />
     </div>
   );

@@ -190,6 +190,26 @@ export function DataProvider({ children }) {
     return newFlair;
   };
 
+  const votePost = async (postId, type) => {
+  try {
+    const { data: { voteCount } } = await axios.post(
+      `http://localhost:8000/posts/${postId}/vote`,
+      { type }
+    );
+    // update just the count locally
+    updatePosts(posts =>
+      posts.map(p =>
+        p._id === postId
+          ? { ...p, voteCount }
+          : p
+      )
+    );
+    return voteCount;
+  } catch (err) {
+    console.error('Error voting post:', err);
+    throw err;
+  }
+};
 
   return (
     <DataContext.Provider value={{
@@ -202,7 +222,8 @@ export function DataProvider({ children }) {
       createCommunity,
       createPost,
       createComment,
-      createLinkFlair
+      createLinkFlair,
+      votePost
     }}>
       {children}
     </DataContext.Provider>

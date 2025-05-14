@@ -1,6 +1,37 @@
 const express = require('express');
 const router = express.Router();
-const Post = require('../models/posts');
+const Post = require('../models/posts.js');
+const ensureAuth = require('../middleware/auth.js');
+
+router.post('/:id/vote', async (req, res) => {
+  const { type } = req.body;      // 'upvote' or 'downvote'
+  const postId   = req.params.id;
+
+  try {
+    const post = await Post.findById(postId);
+    if (!post) return res.status(404).json({ error: 'Post not found' });
+
+    // simply increment or decrement the voteCount
+    if (type === 'upvote') {
+      post.voteCount += 1;
+    } else if (type === 'downvote') {
+      post.voteCount -= 1;
+    } else {
+      return res.status(400).json({ error: 'Invalid vote type' });
+    }
+
+    await post.save();
+    return res.json({ voteCount: post.voteCount });
+  } catch (err) {
+    console.error('Vote route error:', err);
+    return res.status(500).json({ error: err.message });
+  }
+});
+
+
+
+
+
 
 // GET all posts
 router.get('/', async (req, res) => {

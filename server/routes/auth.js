@@ -68,6 +68,9 @@ router.post('/login', async (req, res) => {
         if (!isMatch) {
             return res.status(401).json({ field: 'password', message: "Invalid password" });
         }
+
+        // req.session.userId = user._id.toString();
+
         return res.json({
             user: {
                 _id:            user._id,

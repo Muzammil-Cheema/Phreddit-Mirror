@@ -1,12 +1,13 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import axios from 'axios';
-
+axios.defaults.withCredentials = true; 
+axios.defaults.baseURL = 'http://localhost:8000';
 /**
  * Shape of an authenticated user:
  * @typedef {Object} User
  * @property {string} _id           - MongoDB ObjectID string
  * @property {boolean} isAdmin      - whether the user has admin privileges
- * @property {string} firstName    - user's first name
+//  * @property {string} firstName    - user's first name
  * @property {string} lastName     - user's last name
  * @property {string} email        - user's account email
  * @property {string} displayName  - user's chosen display name
