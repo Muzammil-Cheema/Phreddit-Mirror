@@ -158,10 +158,10 @@ ReadMe
 
 ## Team Member 2 Contribution
 <Team Member 2 Name>
-MUZAMMIL CHEEMA
-Profile Page
-Document Deletion
-Schema rewrite for communities, posts, and comments
-Post reworking for creating/updating documents
-Implemented userContext and related routes
-Registeration, Login
+MUZAMMIL CHEEMA: 
+Profile Page;
+Document Deletion;
+Schema rewrite for communities, posts, and comments;
+Post reworking for creating/updating documents;
+Implemented userContext and related routes;
+Registration, Login.
