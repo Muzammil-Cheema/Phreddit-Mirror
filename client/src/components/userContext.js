@@ -37,10 +37,7 @@ export function UserProvider({ children }) {
   const [users, setUsers] = useState([]);
 
   useEffect(() => {
-    axios
-      .get('http://localhost:8000/auth/users')
-      .then(res => setUsers(res.data))
-      .catch(console.error);
+    fetchUsers().then(fetched => setUsers(fetched)).catch(console.error);
   }, []);
 
 

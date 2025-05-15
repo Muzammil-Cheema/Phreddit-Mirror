@@ -69,7 +69,7 @@ const SearchResultsPage = ({ searchQuery }) => {
         ) : (
           <>
             {/* first your communities’ posts */}
-            <PostList posts={mineResults} showCommunity={true}/>
+            {mineResults.length > 0 && <PostList posts={mineResults} showCommunity={true}/>}
 
             {/* separator if there’s anything in both lists */}
             {mineResults.length > 0 && otherResults.length > 0 && (
@@ -77,7 +77,9 @@ const SearchResultsPage = ({ searchQuery }) => {
             )}
 
             {/* then everyone else’s */}
-            <PostList posts={otherResults} showCommunity={true}/>
+            {otherResults.length > 0 && <PostList posts={otherResults} showCommunity={true}/>}
+
+            {mineResults.length === 0 && otherResults.length === 0 && <>No Posts Available</>}
           </>
         )}
       </div>
