@@ -1,0 +1,64 @@
+.post-page {
+    width: 100%;
+    flex: 1;
+    padding: 20px;
+    background-color: white;
+    overflow-y: auto;
+}
+.post-header-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+.post-community-info-timestamp {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.9rem;
+    color: #777;
+}
+/* Community Name */
+.post-community-name {
+    font-weight: bold;
+    color: rgb(255, 69, 0, 0.7);
+}
+/* Seperator between community name and timestamp */
+.post-seperator {
+    margin: 0 5px;
+}
+/* Post Timestamp */
+.post-timestamp {
+    font-size: 0.9rem;
+}
+/* Post Username */
+.post-username {
+    font-size: 0.9rem;
+    color: #555;
+}
+/* Post Title */
+.post-title {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #333;
+    margin: 10px 0;
+}
+/* Post Link Flair */
+#post-link-flair {
+    font-size: 1rem;
+    font-style: italic;
+    color: #555;
+}
+/* Post Content */
+.post-content {
+    font-size: 1.2rem;
+    color: #444;
+    margin: 10px 0;
+}
+/* Post Views & Comments Container */
+.post-views-comments {
+    display: flex;
+    gap: 20px;
+    font-size: 1rem;
+    color: #888;
+}

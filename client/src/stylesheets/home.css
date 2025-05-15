@@ -1,0 +1,50 @@
+.home-page {
+    width: 100%;
+    flex: 1;
+    padding: 5px;
+    overflow-y: scroll;
+}
+.home-page-header{
+    display: flex;
+    width: 100%;
+    margin-left: 5px;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+}
+.posts-container {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+.all-posts {
+    text-align: left;
+    margin-top: 0px;
+    margin-bottom: 10px; 
+    color: rgb(255, 69, 0, 0.7);
+    font-size: 2rem;
+    white-space: nowrap;
+}
+.x-posts {
+    margin: 0px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    color: darkslategray;
+    text-align: left;
+    width: 100%;
+}
+.post-divider{
+    border: none;
+    height: 3px; 
+    background-color: #b0a1a1; 
+    margin-top: 5px; 
+    width: 100%; 
+}
+.post-buttons {
+    align-items: flex-end;
+    display: flex;
+    gap: 20px; 
+}
+.membership-button{
+    margin: 10px;
+}

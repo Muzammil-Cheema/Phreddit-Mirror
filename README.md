@@ -12,7 +12,12 @@ your application running.
 In the sections below, list and describe each contribution briefly.
 
 ## Team Member 1 Contribution
-Samiullah Mian
+<Team Member 1 Name>
+SAMIULLAH MIAN  
+USE CASE 6 DONE
+USE CASE 8 DONE
+USE CASE 11 DONE
 
 ## Team Member 2 Contribution
-Muzammil Cheema
+<Team Member 2 Name>
+MUZAMMIL CHEEMA

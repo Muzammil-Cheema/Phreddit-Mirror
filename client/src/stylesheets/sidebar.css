@@ -1,0 +1,59 @@
+.sidebar {
+    display: flex; 
+    flex-direction: column;
+    min-width: 250px;
+    max-width: 300px;
+    padding-right: 10px;
+    flex: 1;
+    overflow-y: scroll;
+    border-right: 2px solid #b0a1a184; 
+}
+
+.home-link {
+    display: block;
+    position: relative; /* Needed for absolute positioning */
+    margin: 10px;
+    margin-bottom: 30px;
+    padding: 5px;
+    text-align: center;
+    color: black;
+    background-color: #f0f0f0;
+    border-style: none;
+    transition: all 0.5s ease;
+}
+.home-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -15px; /* Moves the line further down */
+    width: 100%;
+    height: 2px;
+    background-color: #b0a1a184;
+}
+.home-link:hover {
+    background-color: rgb(255, 69, 0, 0.7);
+    cursor: pointer;
+}
+
+.create-community-button {
+  background-color: #eee;
+  border: none;
+  padding: 0.5em 1em;
+  margin: 0.5em 0;
+}
+
+.create-community-button.disabled {
+  background-color: #ccc;
+  color: #666;
+  cursor: not-allowed;
+}
+
+.community-list-label {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 28px;
+}
+
+.community-list li {
+    margin: 20px 10px;
+}
