@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Community = require('../models/communities');
+const { deleteCommunityCascade } = require('./deletionHelpers');
 
 // GET /communities - Get all communities
 router.get('/', async (req, res) => {
@@ -56,7 +57,7 @@ router.put('/', async (req, res) => {
 // PUT /communities/:id - Update a community by its ID
 router.put('/:id', async (req, res) => {
     try {
-        const updatedCommunity = await Community.findByIdAndUpdate(req.params.id, req.body, { new: true });
+        const updatedCommunity = await Community.findByIdAndUpdate(req.params.id, req.body, { new: true }).populate('createdBy', 'displayName');
         if (!updatedCommunity) return res.status(404).json({ error: 'Community not found' });
         res.json(updatedCommunity);
     } catch (err) {
@@ -67,8 +68,7 @@ router.put('/:id', async (req, res) => {
 // DELETE /communities/:id - Delete a community by its ID
 router.delete('/:id', async (req, res) => {
     try {
-        const deletedCommunity = await Community.findByIdAndDelete(req.params.id);
-        if (!deletedCommunity) return res.status(404).json({ error: 'Community not found' });
+        await deleteCommunityCascade(req.params.id);
         res.json({ message: 'Community deleted successfully' });
     } catch (err) {
         res.status(500).json({ error: err.message });

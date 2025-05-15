@@ -13,7 +13,7 @@ export default function Comment({ commentID, level }) {
   const comment = data.comments.find(c => c._id === commentID);
 
   if (!comment) {
-    console.warn(`⚠️ [Comment] No comment found for ID ${commentID}`);
+    console.warn(`[Comment] No comment found for ID ${commentID}`);
     return null;
   }
   console.log('[Comment] Rendering', commentID);
@@ -32,7 +32,7 @@ export default function Comment({ commentID, level }) {
   return (
     <div className="comment" style={{ marginLeft: level * 30 }}>
       <div className="comment-header">
-        <span className="comment-author">{comment.commentedBy}</span>
+        <span className="comment-author">{comment.createdBy.displayName}</span>
         <span className="separator"> | </span>
         <span className="comment-timestamp">
           <TimeStamp date={comment.commentedDate} />

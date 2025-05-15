@@ -11,49 +11,59 @@ export function DataProvider({ children }) {
     comments: [],
     linkFlairs: []
   });
+
+  //Fetch all dataContext collections from server
+  const fetchAll = async () => {
+    try {
+      const [ comRes, postRes, comtRes, flairRes ] = await Promise.all([
+        axios.get("http://localhost:8000/communities"),
+        axios.get("http://localhost:8000/posts"),
+        axios.get("http://localhost:8000/comments"),
+        axios.get("http://localhost:8000/linkflairs"),
+      ]);
+
+      setData({
+        communities: comRes.data.map(c => ({
+          ...c,
+          startDate:  new Date(c.startDate),
+          createdBy: {
+            _id:         c.createdBy._id,
+            displayName: c.createdBy.displayName
+          }
+        })),
+        posts: postRes.data.map(p => ({
+          ...p,
+          postedDate: new Date(p.postedDate),
+          createdBy: {
+            _id:         p.createdBy._id,
+            displayName: p.createdBy.displayName
+          }
+        })),
+        comments: comtRes.data.map(c => ({
+          ...c,
+          commentedDate: new Date(c.commentedDate),
+          createdBy: {
+            _id:         c.createdBy._id,
+            displayName: c.createdBy.displayName
+          }
+        })),
+        linkFlairs: flairRes.data
+      });
+    } catch (err) {
+      console.error("Error loading data:", err);
+    }
+  };
+
   // Fetch all collections on mount
   useEffect(() => {
-    Promise.all([
-      axios.get('http://localhost:8000/communities'),
-      axios.get('http://localhost:8000/posts'),
-      axios.get('http://localhost:8000/comments'),
-      axios.get('http://localhost:8000/linkflairs')
-    ])
-    .then(([comRes, postRes, comtRes, flairRes]) => {
-      const communities = comRes.data.map(c => ({   //Make sure that date objects are correctly stored (not in string format when reading from DB)
-        ...c,
-        startDate: new Date(c.startDate),
-        createdBy: {
-          _id:         c.createdBy._id,
-          displayName: c.createdBy.displayName,
-        }
-      }));
-  
-      const posts = postRes.data.map(p => ({
-        ...p,
-        postedDate: new Date(p.postedDate),
-        createdBy: {
-          _id:          p.createdBy._id,
-          displayName:  p.createdBy.displayName,
-        }
-      }));
-  
-      const comments = comtRes.data.map(c => ({
-        ...c,
-        commentedDate: new Date(c.commentedDate),
-      }));
-  
-      const linkFlairs = flairRes.data; // no date fields to parse
-  
-      setData({
-        communities,
-        posts,
-        comments,
-        linkFlairs,
-      });
-    })
-    .catch(err => console.error('Error loading data:', err));
+    async function load() {
+      const result = await fetchAll();
+    }
+    load();
   }, []);
+
+
+
 
   // Update functions: update local state and persist to backend. PUT whole arrays either using a function or an updated array. 
   const updateCommunities = (updater) => {
@@ -65,6 +75,19 @@ export function DataProvider({ children }) {
         .catch(err => console.error('Error updating communities:', err));
       return { ...prev, communities };
     });
+  };
+
+  const updateCommunity = async (id, changes) => {
+    const { data: updated } = await axios.put(
+      `http://localhost:8000/communities/${id}`,
+      changes
+    );
+    setData(prev => ({
+      ...prev,
+      communities: prev.communities.map(c =>
+        c._id === id ? updated : c
+      )
+    }));
   };
 
   const updatePosts = (updater) => {
@@ -111,6 +134,10 @@ export function DataProvider({ children }) {
     });
   };
 
+
+
+
+
   // POST single items to the db
   const createCommunity = async ({ name, description, members, createdBy }) => {
     try {
@@ -154,9 +181,16 @@ export function DataProvider({ children }) {
         posts: [...prev.posts, created],
       }));
       return created;
-    } catch (err) {
-      console.error('Failed to create post:', err.response?.data);
-      throw err;
+    } catch (e) {
+      // pull out the server’s { field, message } payload
+      const payload = e.response?.data;
+      if (payload?.field && payload?.message) {
+        const err = new Error(payload.message);
+        err.field = payload.field;
+        throw err;
+      }
+      // otherwise just rethrow
+      throw e;
     }
   };
 
@@ -191,10 +225,35 @@ export function DataProvider({ children }) {
   };
 
 
+
+
+
+
+  const deleteCommunity = async (id) => {
+    await axios.delete(`http://localhost:8000/communities/${id}`);
+    await fetchAll();
+  };
+
+  // DELETE a single post
+  const deletePost = async (id) => {
+    await axios.delete(`http://localhost:8000/posts/${id}`);
+    await fetchAll();
+  };
+
+  // DELETE a single comment
+  const deleteComment = async (id) => {
+    await axios.delete(`http://localhost:8000/comments/${id}`);
+    await fetchAll();
+  };
+
+
+
   return (
     <DataContext.Provider value={{
       data,
+      fetchAll, 
       updateCommunities,
+      updateCommunity, 
       updatePosts,
       updateComments,
       updateComment, 
@@ -202,7 +261,10 @@ export function DataProvider({ children }) {
       createCommunity,
       createPost,
       createComment,
-      createLinkFlair
+      createLinkFlair,
+      deleteCommunity, 
+      deletePost,
+      deleteComment
     }}>
       {children}
     </DataContext.Provider>

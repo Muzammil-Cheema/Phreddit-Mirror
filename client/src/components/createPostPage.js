@@ -127,9 +127,7 @@ async function addPost({ updateCommunities, createPost, createLinkFlair}, [title
 
   const flairID = await handleLinkFlair({createLinkFlair}, linkFlairRef, selectedLinkFlair);
   const postInfo = {title, content: body, createdBy: user._id};
-  if (flairID) {
-    postInfo.linkflairID = flairID;
-  }  
+  if (flairID) postInfo.linkflairID = flairID;  
   const newPost = await createPost(postInfo);
   
   // Update the community that the post belongs to.
@@ -147,4 +145,6 @@ async function addPost({ updateCommunities, createPost, createLinkFlair}, [title
       return c;
     })
   );
+
+  return null;
 }

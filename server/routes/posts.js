@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Post = require('../models/posts');
+const { deletePostAndComments } = require('./deletionHelpers');
 
 // GET all posts
 router.get('/', async (req, res) => {
@@ -28,15 +29,21 @@ router.get('/:id', async (req, res) => {
 router.post('/', async (req, res) => {
   try {
     const newPost = new Post(req.body);
-
     await newPost.save();
-    // re-populate so that the client can immediately see displayName
     await newPost.populate('createdBy', 'displayName');
     res.status(201).json(newPost);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    if (err.name === 'ValidationError') {
+      // pick the first validation error
+      const field = Object.keys(err.errors)[0];
+      const message = err.errors[field].message;
+      return res.status(400).json({ field, message });
+    }
+    // any other error
+    return res.status(400).json({ field: null, message: err.message });
   }
 });
+
 
 // Updates full posts array 
 router.put('/', async (req, res) => {
@@ -54,7 +61,7 @@ router.put('/', async (req, res) => {
 // PUT update a post (e.g. increment views, edit content)
 router.put('/:id', async (req, res) => {
   try {
-    const updated = await Post.findByIdAndUpdate(req.params.id, req.body, { new: true });
+    const updated = await Post.findByIdAndUpdate(req.params.id, req.body, { new: true }).populate('createdBy', 'displayName');
     if (!updated) return res.status(404).json({ error: 'Post not found' });
     res.json(updated);
   } catch (err) {
@@ -65,11 +72,10 @@ router.put('/:id', async (req, res) => {
 // DELETE a post
 router.delete('/:id', async (req, res) => {
   try {
-    const deleted = await Post.findByIdAndDelete(req.params.id);
-    if (!deleted) return res.status(404).json({ error: 'Post not found' });
+    await deletePostAndComments(req.params.id);
     res.json({ message: 'Post deleted' });
   } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: "Failed to delete post" });
   }
 });
 

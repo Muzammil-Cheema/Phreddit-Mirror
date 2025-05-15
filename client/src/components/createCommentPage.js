@@ -18,6 +18,7 @@ export default function CreateCommentPage() {
   // const userNameRef = useRef(null);
   const validations = [];
 
+
   async function addComment() {
     const content = contentRef.current.value.trim();
     const username = user?.displayName;
@@ -59,7 +60,6 @@ export default function CreateCommentPage() {
 
   async function doCreateComment() {
     const content = contentRef.current.value.trim();
-    if (!content) return undefined;
 
     try {
       // create the comment in the DB
@@ -70,9 +70,10 @@ export default function CreateCommentPage() {
         createdBy: user._id
       });
 
-      // stitch it into its parent post/comment
+      // add new comment's id to parent post/comment
       const isParentPost = data.posts.some(p => p._id === repliedToObjectID);
       if (isParentPost) {
+        console.log("Replying to post: ", repliedToObjectID);
         updatePosts(posts =>
           posts.map(p =>
             p._id === repliedToObjectID
@@ -81,13 +82,15 @@ export default function CreateCommentPage() {
           )
         );
       } else {
-        await updateComment(repliedToObjectID, { commentIDs: [...repliedToObjectID.commentIDs, newComment._id] });
+        console.log("Replying to comment: ", repliedToObjectID);
+        const parent = data.comments.find(c => c._id === repliedToObjectID);
+        const updatedIDs = [...(parent.commentIDs || []), newComment._id];
+        await updateComment(parent._id, { commentIDs: updatedIDs });
+        console.log("Updated commentIDs for comment: ", updatedIDs);
       }
 
-      // navigate back to the post page
-      return repliedToPostID;
+      return repliedToPostID;      // navigate back to the post page (through Submit Button logic like in Welcome Page)
     } catch (err) {
-      // show any server‐side errors inline under the content box
       console.log(err.message || 'Failed to save comment');
       return undefined;  // Stay on this page
     }

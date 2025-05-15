@@ -55,12 +55,28 @@ const CreateCommunityButton = () => {
 const CommunityList = () => {
   const { currentPage, setCurrentPage } = usePageContext();
   const { data } = useDataContext();
+  const { user } = useUserContext();
+
+  const isGuest = user?.guest === true;
+  const communities = isGuest ? data.communities
+    : (() => {
+        const mine = [];
+        const others = [];
+        data.communities.forEach(c => {
+          if (c.members.includes(user.displayName)) 
+            mine.push(c);
+          else 
+            others.push(c);
+        });
+        return [...mine, ...others];
+      })();
+
 
   return (
     <div>
       <label className="community-list-label">Communities</label>
       <ol className="community-list">
-        {data.communities.map((community) => (
+        {communities.map((community) => (
           <li key={community._id}>
             <button
               style={{
