@@ -35,6 +35,7 @@ function UserProfileButton() {
         disabled={isGuest}
         onClick={() => {
           if (!isGuest) {
+            console.log("User before opening profile page ", user);
             setCurrentPage(user._id); //Navigates to profile of user based on id field
           }
         }}

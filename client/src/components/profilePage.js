@@ -4,6 +4,7 @@ import { useDataContext } from './dataContext.js';
 import { usePageContext } from './pageContext.js';
 
 export default function ProfilePage({ user }) {
+  console.log("Profile page rendered for ", user);
   const { data, deleteCommunity, deletePost, deleteComment } = useDataContext();
   const { setCurrentPage, setRepliedToObjectID} = usePageContext();
 
