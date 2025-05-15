@@ -71,12 +71,36 @@ export default function PostPage({ post }) {
         <button
           onClick={handleUpvote}
           disabled={isGuest}
+          style={{
+            minWidth:  0,
+            minHeight: 0,
+            width: '50px',
+            height: '25px',
+            fontSize: '0.8rem',  
+            padding: '4px 6px',         
+            backgroundColor: '#f5f5f5',  
+            border: '1px solid #ccc',   
+            borderRadius: '3px',        
+            cursor: isGuest ? 'not-allowed' : 'pointer'
+          }}        
         >▲</button>
         <span className="vote-count">{post.voteCount}</span>
         <button
           onClick={handleDownvote}
           disabled={downDisabled}
           className={downDisabled ? 'disabled' : ''}
+          style={{
+            minWidth:  0,
+            minHeight: 0,
+            width: '50px',
+            height: '25px',
+            fontSize: '0.8rem',  
+            padding: '4px 6px',         
+            backgroundColor: '#f5f5f5',  
+            border: '1px solid #ccc',   
+            borderRadius: '3px',        
+            cursor: isGuest ? 'not-allowed' : 'pointer'
+          }}        
         >▼</button>
       </div>
 
