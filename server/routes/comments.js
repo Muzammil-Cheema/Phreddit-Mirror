@@ -5,26 +5,22 @@ const { deleteCommentAndReplies } = require("./deletionHelpers");
 
 router.post('/:id/vote', async (req, res) => {
   const { type } = req.body;
-  const id       = req.params.id;
+  const c = await Comment.findById(req.params.id);
+  if (!c) return res.status(404).json({ error: 'Comment not found' });
 
-  try {
-    const c = await Comment.findById(id);
-    if (!c) return res.status(404).json({ error: 'Comment not found' });
-
-    if (type === 'upvote') {
-      c.voteCount += 1;
-    } else if (type === 'downvote') {
+  if (type === 'upvote') {
+    c.voteCount += 1;
+  } else if (type === 'downvote') {
+    // only decrement if above zero
+    if (c.voteCount > 0) {
       c.voteCount -= 1;
-    } else {
-      return res.status(400).json({ error: 'Invalid vote type' });
     }
-
-    await c.save();
-    return res.json({ voteCount: c.voteCount });
-  } catch (err) {
-    console.error("Comment‐vote error:", err);
-    return res.status(500).json({ error: 'Server error' });
+  } else {
+    return res.status(400).json({ error: 'Invalid vote type' });
   }
+
+  await c.save();
+  res.json({ voteCount: c.voteCount });
 });
 
 // GET all comments

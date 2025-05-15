@@ -1,18 +1,22 @@
 // src/components/postPageView.js
 import '../stylesheets/post.css';
 import '../stylesheets/postPageView.css';
-import { parseMarkdownLinks }    from '../utils/markdownUtils.js';
-import CommentList               from './commentList.js';
-import TimeStamp                 from './timestamp.js';
-import { useEffect }             from 'react';
-import { useDataContext }        from './dataContext.js';
-import { usePageContext }        from './pageContext.js';
-import { useUserContext }        from './userContext.js';
+import { parseMarkdownLinks } from '../utils/markdownUtils.js';
+import CommentList           from './commentList.js';
+import TimeStamp             from './timestamp.js';
+import { useEffect }         from 'react';
+import { useDataContext }    from './dataContext.js';
+import { usePageContext }    from './pageContext.js';
+import { useUserContext }    from './userContext.js';
 import { findCommunity, findLinkFlair } from './post.js';
 
 export default function PostPage({ post }) {
   const { data, updatePosts, votePost } = useDataContext();
-  const { setCurrentPage, setRepliedToObjectID, setRepliedToPostID } = usePageContext();
+  const {
+    setCurrentPage,
+    setRepliedToObjectID,
+    setRepliedToPostID
+  } = usePageContext();
   const { user } = useUserContext();
   const isGuest = user?.guest === true;
 
@@ -26,6 +30,17 @@ export default function PostPage({ post }) {
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // handlers
+  const handleUpvote = () => votePost(post._id, 'upvote');
+  const handleDownvote = () => {
+    if (post.voteCount > 0) {
+      votePost(post._id, 'downvote');
+    }
+  };
+
+  // disable logic
+  const downDisabled = isGuest || post.voteCount === 0;
 
   return (
     <div className="post-page">
@@ -54,13 +69,14 @@ export default function PostPage({ post }) {
       {/* ── Vote Controls ── */}
       <div className="vote-controls">
         <button
-          onClick={() => votePost(post._id, 'upvote')}
+          onClick={handleUpvote}
           disabled={isGuest}
         >▲</button>
         <span className="vote-count">{post.voteCount}</span>
         <button
-          onClick={() => votePost(post._id, 'downvote')}
-          disabled={isGuest}
+          onClick={handleDownvote}
+          disabled={downDisabled}
+          className={downDisabled ? 'disabled' : ''}
         >▼</button>
       </div>
 

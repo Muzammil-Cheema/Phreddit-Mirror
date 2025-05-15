@@ -1,10 +1,10 @@
 // src/components/comment.js
 import React from 'react';
-import TimeStamp           from './timestamp.js';
+import TimeStamp from './timestamp.js';
 import { parseMarkdownLinks } from '../utils/markdownUtils.js';
-import { useDataContext }  from './dataContext.js';
-import { usePageContext }  from './pageContext.js';
-import { useUserContext }  from './userContext.js';
+import { useDataContext } from './dataContext.js';
+import { usePageContext } from './pageContext.js';
+import { useUserContext } from './userContext.js';
 
 export default function Comment({ commentID, level }) {
   const { data, voteComment } = useDataContext();
@@ -18,14 +18,13 @@ export default function Comment({ commentID, level }) {
     return null;
   }
 
-  // Prepare threaded replies
+  // Threaded replies
   const replies = Array.isArray(comment.commentIDs)
     ? data.comments
         .filter(c => comment.commentIDs.includes(c._id))
         .sort((a, b) => new Date(b.commentedDate) - new Date(a.commentedDate))
     : [];
 
-  // “Reply” button handler
   function handleReply() {
     setRepliedToObjectID(commentID);
     setCurrentPage('create comment');
@@ -33,7 +32,13 @@ export default function Comment({ commentID, level }) {
 
   // Vote handlers
   const handleUpvote = () => voteComment(commentID, 'upvote');
-  const handleDownvote = () => voteComment(commentID, 'downvote');
+  const handleDownvote = () => {
+    if (comment.voteCount > 0) {
+      voteComment(commentID, 'downvote');
+    }
+  };
+
+  const downDisabled = isGuest || comment.voteCount === 0;
 
   return (
     <div className="comment" style={{ marginLeft: level * 30 }}>
@@ -63,7 +68,8 @@ export default function Comment({ commentID, level }) {
 
         <button
           onClick={handleDownvote}
-          disabled={isGuest}
+          disabled={downDisabled}
+          className={downDisabled ? 'disabled' : ''}
         >▼</button>
       </div>
 

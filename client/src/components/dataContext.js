@@ -1,6 +1,7 @@
 // src/components/dataContext.js
 import { createContext, useContext, useState, useEffect } from "react";
 import axios from "axios";
+axios.defaults.baseURL = 'http://localhost:8000';
 
 const DataContext = createContext();
 
