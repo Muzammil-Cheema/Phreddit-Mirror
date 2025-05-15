@@ -246,6 +246,48 @@ export function DataProvider({ children }) {
     await fetchAll();
   };
 
+  const votePost = async (postId, type) => {
+    try {
+      const { data } = await axios.post(
+        `/posts/${postId}/vote`,
+        { type }
+      );
+      // data.voteCount
+      updatePosts(posts =>
+        posts.map(p =>
+          p._id === postId
+            ? { ...p, voteCount: data.voteCount }
+            : p
+        )
+      );
+      return data.voteCount;
+    } catch (err) {
+      console.error('Error voting post:', err);
+      throw err;
+    }
+  };
+  // === END ADD ===
+  
+  const voteComment = async (commentId, type) => {
+    try {
+      const { data } = await axios.post(
+        `/comments/${commentId}/vote`,  // proxy or full URL as you have it
+        { type }
+      );
+      // data.voteCount
+      updateComments(comments =>
+        comments.map(c =>
+          c._id === commentId
+            ? { ...c, voteCount: data.voteCount }
+            : c
+        )
+      );
+      return data.voteCount;
+    } catch (err) {
+      console.error('Error voting comment:', err);
+      throw err;
+    }
+  };
 
 
   return (
@@ -264,7 +306,9 @@ export function DataProvider({ children }) {
       createLinkFlair,
       deleteCommunity, 
       deletePost,
-      deleteComment
+      deleteComment,
+      votePost,
+      voteComment
     }}>
       {children}
     </DataContext.Provider>

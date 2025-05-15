@@ -11,13 +11,13 @@ const commentSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Comment'
     }],
-    // commentedBy: {
-    //     type: String,
-    //     required: [true, 'Username is required'],
-    // },
     commentedDate: {
         type: Date,
         default: Date.now
+    },
+    voteCount: {
+        type: Number,
+        default: 0
     },
     createdBy: {
             type: mongoose.Schema.Types.ObjectId,

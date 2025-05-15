@@ -3,6 +3,30 @@ const router = express.Router();
 const Comment = require('../models/comments');
 const { deleteCommentAndReplies } = require("./deletionHelpers");
 
+router.post('/:id/vote', async (req, res) => {
+  const { type } = req.body;
+  const id       = req.params.id;
+
+  try {
+    const c = await Comment.findById(id);
+    if (!c) return res.status(404).json({ error: 'Comment not found' });
+
+    if (type === 'upvote') {
+      c.voteCount += 1;
+    } else if (type === 'downvote') {
+      c.voteCount -= 1;
+    } else {
+      return res.status(400).json({ error: 'Invalid vote type' });
+    }
+
+    await c.save();
+    return res.json({ voteCount: c.voteCount });
+  } catch (err) {
+    console.error("Comment‐vote error:", err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
 // GET all comments
 router.get('/', async (req, res) => {
   try {

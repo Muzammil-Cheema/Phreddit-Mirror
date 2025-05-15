@@ -1,3 +1,4 @@
+// src/components/postPageView.js
 import '../stylesheets/post.css';
 import '../stylesheets/postPageView.css';
 import { parseMarkdownLinks }    from '../utils/markdownUtils.js';
@@ -10,19 +11,20 @@ import { useUserContext }        from './userContext.js';
 import { findCommunity, findLinkFlair } from './post.js';
 
 export default function PostPage({ post }) {
-  const { data, updatePosts } = useDataContext();
+  const { data, updatePosts, votePost } = useDataContext();
   const { setCurrentPage, setRepliedToObjectID, setRepliedToPostID } = usePageContext();
   const { user } = useUserContext();
   const isGuest = user?.guest === true;
 
   useEffect(() => {
-    // increment local view count
+    // increment local view count once
     setRepliedToPostID(post._id);
     updatePosts(prev =>
       prev.map(p =>
         p._id === post._id ? { ...p, views: p.views + 1 } : p
       )
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
@@ -32,7 +34,7 @@ export default function PostPage({ post }) {
           {findCommunity({ data }, post)}
         </span>
         <span className='separator'>|</span>
-        <TimeStamp date={post.postedDate}/>
+        <TimeStamp date={post.postedDate} />
       </div>
 
       <p className="post-author">{post.createdBy.displayName}</p>
@@ -49,9 +51,23 @@ export default function PostPage({ post }) {
         Views: {post.views}, Comments: {post.commentIDs.length}, Votes: {post.voteCount}
       </p>
 
+      {/* ── Vote Controls ── */}
+      <div className="vote-controls">
+        <button
+          onClick={() => votePost(post._id, 'upvote')}
+          disabled={isGuest}
+        >▲</button>
+        <span className="vote-count">{post.voteCount}</span>
+        <button
+          onClick={() => votePost(post._id, 'downvote')}
+          disabled={isGuest}
+        >▼</button>
+      </div>
+
       {/* hide Add a Comment button for guests */}
       {!isGuest && (
         <button
+          className="add-comment-button"
           onClick={() =>
             handleDirectComment({ setCurrentPage, setRepliedToObjectID }, post._id)
           }

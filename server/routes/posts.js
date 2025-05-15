@@ -3,6 +3,31 @@ const router = express.Router();
 const Post = require('../models/posts');
 const { deletePostAndComments } = require('./deletionHelpers');
 
+router.post('/:id/vote', async (req, res) => {
+  const { type } = req.body;
+  const { id }   = req.params;
+
+  try {
+    const p = await Post.findById(id);
+    if (!p) return res.status(404).json({ error: 'Post not found' });
+
+    if (type === 'upvote') {
+      p.voteCount += 1;
+    } else if (type === 'downvote') {
+      p.voteCount -= 1;
+    } else {
+      return res.status(400).json({ error: 'Invalid vote type' });
+    }
+
+    await p.save();
+    return res.json({ voteCount: p.voteCount });
+  } catch (err) {
+    console.error("Post-vote error:", err);
+    return res.status(500).json({ error: 'Server error' });
+  }
+});
+
+
 // GET all posts
 router.get('/', async (req, res) => {
   try {
